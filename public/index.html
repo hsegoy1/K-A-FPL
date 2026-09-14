@@ -1297,7 +1297,7 @@ button:active{ transform: translateY(1px) scale(.97); }
 import { firebaseConfig } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
 import {
-  getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, collection, increment, serverTimestamp
+  getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, collection, increment, serverTimestamp, query, where
 } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
 
 const app = initializeApp(firebaseConfig);
@@ -2165,22 +2165,35 @@ function renderCourtTally(votes){
     </div>
     <div class="court-verdict ${v.cls}">⚖️ ${v.label}</div>`;
 }
+// Fetches every ballot cast for a gameweek and reduces it to {guilty,
+// innocent, mine} — "mine" is this device's own manager's cast vote, if
+// any, found by entryId (not localStorage), so it's correct across
+// devices. Small league (35 managers max), so reading every ballot for a
+// gameweek is cheap — no need for a separate running counter document.
+async function fetchCourtBallots(gw, myEntryId){
+  const qs=await getDocs(query(collection(db,"courtBallots"), where("gw","==",gw)));
+  let guilty=0, innocent=0, mine=null;
+  qs.forEach(d=>{
+    const b=d.data();
+    if(b.vote==="guilty") guilty++; else if(b.vote==="innocent") innocent++;
+    if(myEntryId && b.entryId===myEntryId) mine=b.vote;
+  });
+  return { guilty, innocent, mine };
+}
 async function renderFplCourt(){
   const el=document.getElementById("court-display");
   document.getElementById("court-new-badge").innerHTML=newBadgeHtml('fplCourt');
   if(!featureUnlocked('fplCourt')||!GW_COUNT){ el.innerHTML=""; return; }
-  const [snap,voteSnap]=await Promise.all([
+  const me=managers.find(m=>m.teamName===ident.team);
+  const [snap,ballots]=await Promise.all([
     getDoc(doc(db,`fplCourt/gw${GW_COUNT}`)),
-    getDoc(doc(db,`fplCourtVotes/gw${GW_COUNT}`)),
+    fetchCourtBallots(GW_COUNT, me?.id||null),
   ]);
   if(!snap.exists()){
     el.innerHTML=`<div class="sub">Court convenes once GW${GW_COUNT} bonus points are confirmed.</div>`;
     return;
   }
   const d=snap.data();
-  const votes=voteSnap.exists()?voteSnap.data():null;
-  const me=managers.find(m=>m.teamName===ident.team);
-  const myVote=me?localStorage.getItem(`court_vote_gw${GW_COUNT}_${me.id}`):null;
   el.innerHTML=`
     <div class="court-defendant">
       <div class="cname">⚖️ Defendant: ${d.defendant?.teamName}</div>
@@ -2194,8 +2207,8 @@ async function renderFplCourt(){
       <div class="ctitle">🟢 Defence</div>
       <div class="ctext">${escapeHtml(d.defence||"")}</div>
     </div>
-    <div id="court-vote-wrap">${courtVoteWrapHtml(myVote, !!me)}</div>
-    ${renderCourtTally(votes)}
+    <div id="court-vote-wrap">${courtVoteWrapHtml(ballots.mine, !!me)}</div>
+    ${renderCourtTally(ballots)}
   `;
   wireCourtVoteButtons(el, me);
 }
@@ -2221,17 +2234,22 @@ function wireCourtVoteButtons(container, me){
       const v=btn.dataset.v;
       wrap.innerHTML=`<div class="court-result court-anim court-pending">⚖️ Casting your verdict…</div>`;
       try{
-        // Its own doc, flat guilty/innocent fields — same shape as the
-        // reactions collection, so the same simple hasOnly() rule applies
-        // cleanly (no dotted-path merge onto a doc with other, unrelated
-        // server-owned fields, which is what broke this before).
-        await setDoc(doc(db,`fplCourtVotes/gw${GW_COUNT}`),{ [v]: increment(1) },{ merge:true });
-        localStorage.setItem(`court_vote_gw${GW_COUNT}_${me.id}`,v);
+        // Deterministic doc id (gw_entryId) — a second attempt at the same
+        // id is an "update" as far as Firestore rules are concerned (the
+        // doc already exists), and update is permanently disallowed for
+        // this collection, so this is a real, server-enforced one-vote-
+        // per-manager guarantee, not just a client-side check.
+        await setDoc(doc(db,`courtBallots/gw${GW_COUNT}_${me.id}`),{
+          gw: GW_COUNT, entryId: me.id, teamName: me.teamName, vote: v, votedAt: serverTimestamp(),
+        });
         wrap.innerHTML=courtVoteWrapHtml(v, true);
         renderFplCourt(); // full refresh so the tally bar picks up the new count
       }catch(err){
         console.error("FPL Court vote failed to save:",err);
-        wrap.innerHTML=`
+        const alreadyVoted = err?.code === "permission-denied";
+        wrap.innerHTML=alreadyVoted
+          ? `<div class="court-result court-anim">⚖️ You've already cast your verdict for this gameweek.</div>`
+          : `
           <div class="court-result court-anim court-error">⚠️ Your verdict didn't save — try again.</div>
           <div class="court-vote">
             <button class="guilty" data-v="guilty">🔴 Guilty</button>
@@ -2250,12 +2268,12 @@ async function renderCourtArchive(){
   if(!el) return;
   if(!featureUnlocked('fplCourt')||!GW_COUNT){ el.innerHTML=""; return; }
   const gws=Array.from({length:GW_COUNT},(_,i)=>i+1);
-  const [snaps,voteSnaps]=await Promise.all([
+  const [snaps,ballotTallies]=await Promise.all([
     Promise.all(gws.map(gw=>getDoc(doc(db,`fplCourt/gw${gw}`)))),
-    Promise.all(gws.map(gw=>getDoc(doc(db,`fplCourtVotes/gw${gw}`)))),
+    Promise.all(gws.map(gw=>fetchCourtBallots(gw, null))),
   ]);
   const cases=snaps
-    .map((s,i)=>s.exists()?{gw:gws[i],...s.data(),votes:voteSnaps[i].exists()?voteSnaps[i].data():null}:null)
+    .map((s,i)=>s.exists()?{gw:gws[i],...s.data(),votes:ballotTallies[i]}:null)
     .filter(Boolean).sort((a,b)=>b.gw-a.gw);
   if(!cases.length){ el.innerHTML=`<div class="sub">No verdicts yet — check back once FPL Court starts convening.</div>`; return; }
   courtArchiveCache={};
