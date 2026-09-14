@@ -5559,12 +5559,6 @@ function getPortfolio(){
   try{return JSON.parse(localStorage.getItem("fpl_stock_portfolio")||"{}")||{};}catch{return {};}
 }
 function savePortfolio(p){localStorage.setItem("fpl_stock_portfolio",JSON.stringify(p));}
-function showToast(msg){
-  let t=document.getElementById("fpl-toast");
-  if(!t){t=document.createElement("div");t.id="fpl-toast";t.style.cssText="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--text);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.4);pointer-events:none;";document.body.appendChild(t);}
-  t.textContent=msg;t.style.opacity="1";
-  clearTimeout(t._to);t._to=setTimeout(()=>{t.style.opacity="0";},2200);
-}
 async function renderStockMarket(){
   const el=document.getElementById("stockmarket-display");
   if(!el) return;
