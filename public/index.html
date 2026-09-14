@@ -817,6 +817,94 @@ button:active{ transform: translateY(1px) scale(.97); }
 }
 @keyframes shimmer{ 0%{ background-position: -200% 0; } 100%{ background-position: 200% 0; } }
 /* ═══════════════ END VISUAL POLISH PATCH ═══════════════ */
+
+/* ── Form Pills (standings inline) ─────────────────── */
+.form-strip{display:flex;gap:3px;margin-top:4px;}
+.form-dot{display:inline-block;width:8px;height:8px;border-radius:50%;}
+.form-dot.green{background:var(--green);opacity:.85;}
+.form-dot.red{background:var(--red);opacity:.85;}
+.form-dot.amber{background:#f0a500;opacity:.7;}
+.form-dot.grey{background:var(--muted);opacity:.4;}
+
+/* ── Chip Tracker ───────────────────────────────────── */
+.chip-tracker-table{font-size:11.5px;overflow-x:auto;}
+.ct-header,.ct-row,.ct-summary{display:grid;grid-template-columns:1fr repeat(5,48px);gap:4px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);}
+.ct-header{font-weight:700;font-size:11px;color:var(--muted);}
+.ct-summary{font-size:10px;color:var(--muted);border-bottom:2px solid var(--line);}
+.ct-row:last-child{border-bottom:none;}
+.ct-chip{text-align:center;cursor:default;}
+.ct-used{color:var(--accent2);font-weight:700;font-size:11px;}
+.ct-avail{color:var(--green);font-size:13px;}
+.ct-muted{color:var(--muted);}
+.ct-avail-badge{color:var(--green);font-weight:700;}
+
+/* ── Race Chart ─────────────────────────────────────── */
+.race-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;}
+.race-leg-dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:4px;}
+.race-leg-name{font-size:11px;color:var(--muted);}
+
+/* ── What-If Machine ────────────────────────────────── */
+.whatif-intro{font-size:13px;margin-bottom:12px;color:var(--muted);}
+.whatif-intro strong{color:var(--text);}
+.whatif-grid{display:flex;flex-direction:column;gap:10px;}
+.whatif-card{background:var(--card2,rgba(255,255,255,.04));border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:36px 1fr auto;grid-template-rows:auto auto auto;gap:2px 10px;align-items:start;}
+.wi-icon{grid-row:1/4;font-size:24px;display:flex;align-items:center;}
+.wi-label{font-weight:700;font-size:13px;}
+.wi-val{font-family:var(--font-m);font-size:18px;font-weight:800;grid-column:2;color:var(--accent2);}
+.wi-delta{font-size:12px;font-weight:600;grid-column:3;grid-row:1/3;align-self:center;text-align:right;}
+.wi-sub{font-size:11px;color:var(--muted);grid-column:2/4;}
+
+/* ── Miracle Week ───────────────────────────────────── */
+.miracle-row{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);}
+.miracle-row:last-child{border-bottom:none;}
+.mir-target{font-size:12.5px;font-weight:600;}
+.mir-need{font-size:11px;color:var(--muted);}
+.mir-label{font-size:11px;font-weight:700;white-space:nowrap;}
+
+/* ── Comeback King ──────────────────────────────────── */
+.comeback-card{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px;}
+.comeback-card.rise{border-color:rgba(57,255,136,.3);background:rgba(57,255,136,.05);}
+.comeback-card.fall{border-color:rgba(255,77,109,.3);background:rgba(255,77,109,.05);}
+.cb-icon{font-size:26px;line-height:1;}
+.cb-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:2px;}
+.cb-name{font-size:15px;font-weight:800;margin-bottom:4px;}
+.cb-detail{font-size:12px;color:var(--muted);}
+.cb-detail strong{color:var(--text);}
+
+/* ── Tactical Meta ──────────────────────────────────── */
+.meta-insight{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+.meta-insight:last-child{border-bottom:none;}
+.meta-icon{font-size:22px;line-height:1;flex-shrink:0;}
+.meta-title{font-size:13px;font-weight:700;margin-bottom:4px;}
+.meta-text{font-size:11.5px;color:var(--muted);line-height:1.5;}
+
+/* ── Stock Market ───────────────────────────────────── */
+.stock-portfolio-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card2,rgba(255,255,255,.04));border-radius:10px;margin-bottom:12px;flex-wrap:wrap;}
+.sp-label{font-size:12px;color:var(--muted);}
+.sp-val{font-family:var(--font-m);font-size:18px;font-weight:800;color:var(--accent2);margin-right:auto;}
+.sp-coins{font-size:11px;color:var(--muted);}
+.stock-table{font-size:11.5px;overflow-x:auto;}
+.st-header,.st-row{display:grid;grid-template-columns:1fr 44px 38px 44px 80px;gap:4px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line);}
+.st-header{font-weight:700;color:var(--muted);font-size:10px;border-bottom:2px solid var(--line);}
+.st-row:last-child{border-bottom:none;}
+.st-price{font-family:var(--font-m);font-weight:700;text-align:right;}
+.st-chg{font-size:11px;font-weight:700;text-align:right;}
+.st-own{text-align:center;color:var(--muted);}
+.st-act{display:flex;gap:4px;justify-content:flex-end;}
+.stock-btn{font-size:10px;padding:3px 8px;border-radius:6px;border:none;cursor:pointer;font-weight:700;}
+.stock-btn.buy{background:rgba(57,255,136,.2);color:var(--green);}
+.stock-btn.sell{background:rgba(255,77,109,.2);color:var(--red);}
+
+/* ── Efficiency League ──────────────────────────────── */
+.eff-row{display:grid;grid-template-columns:24px 1fr 80px 40px 30px;gap:6px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line);}
+.eff-row:last-child{border-bottom:none;}
+.eff-row.eff-me{background:rgba(255,215,0,.06);border-radius:6px;}
+.eff-rank{font-size:11px;color:var(--muted);font-weight:700;text-align:center;}
+.eff-name{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.eff-bar-bg{height:6px;background:var(--line);border-radius:3px;overflow:hidden;}
+.eff-bar{height:100%;background:var(--accent2);border-radius:3px;transition:width .5s ease;}
+.eff-val{font-family:var(--font-m);font-size:12px;font-weight:700;text-align:right;color:var(--accent2);}
+.eff-real{font-size:10px;color:var(--muted);text-align:right;}
 </style>
 </head>
 <body>
@@ -1124,6 +1212,50 @@ button:active{ transform: translateY(1px) scale(.97); }
         <div id="powerrank-display"></div>
       </div>
     </div>
+
+    <div class="insight-block" data-cat="season">
+      <div class="section-title"><span class="bar"></span>Chip Tracker <span id="chip-tracker-badge"></span></div>
+      <div class="kpi-card">
+        <h3>Who's played what — and who still has ammo</h3>
+        <div class="sub">Tap any chip column to see who used it and when, vs who's still holding it</div>
+        <div id="chip-tracker-body"></div>
+      </div>
+    </div>
+
+    <div class="insight-block" data-cat="season">
+      <div class="section-title"><span class="bar"></span>Race Chart <span id="race-chart-badge"></span></div>
+      <div class="kpi-card clickable" id="race-chart-card">
+        <h3>🏁 Title Race</h3>
+        <div class="sub">Loading rank history…</div>
+      </div>
+    </div>
+
+    <div class="insight-block" data-cat="season">
+      <div class="section-title"><span class="bar"></span>Efficiency League <span id="efficiency-badge"></span></div>
+      <div class="kpi-card">
+        <h3>Points per £1m of team value</h3>
+        <div class="sub">Who's getting the most from their budget — ranked by bang-for-buck, not raw points</div>
+        <div id="efficiency-display"></div>
+      </div>
+    </div>
+
+    <div class="insight-block" data-cat="season">
+      <div class="section-title"><span class="bar"></span>What-If Machine <span id="whatif-badge"></span></div>
+      <div class="kpi-card">
+        <h3>What would your season look like if…</h3>
+        <div class="sub">Perfect captain every week · No transfer hits · Best bench auto-subbed</div>
+        <div id="whatif-display"></div>
+      </div>
+    </div>
+
+    <div class="insight-block" data-cat="season">
+      <div class="section-title"><span class="bar"></span>Tactical Meta <span id="tacticalmeta-badge"></span></div>
+      <div class="kpi-card">
+        <h3>What's actually worked in this league this season</h3>
+        <div class="sub">Statistical patterns from the accumulated data — updated each gameweek</div>
+        <div id="tacticalmeta-display"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Drama tab — fun, social, banter -->
@@ -1252,6 +1384,24 @@ button:active{ transform: translateY(1px) scale(.97); }
       </div>
     </div>
 
+    <div class="insight-block">
+      <div class="section-title"><span class="bar"></span>Comeback King <span id="comeback-badge"></span></div>
+      <div class="kpi-card">
+        <h3>Biggest rise and fall of the season</h3>
+        <div class="sub">Who clawed back the most from their lowest point — and who squandered their best</div>
+        <div id="comeback-display"></div>
+      </div>
+    </div>
+
+    <div class="insight-block">
+      <div class="section-title"><span class="bar"></span>GW Stock Market <span id="stockmarket-badge"></span></div>
+      <div class="kpi-card">
+        <h3>Buy and sell shares in your rivals</h3>
+        <div class="sub">Prices move with form. 10,000 coins to start. Portfolio saved in your browser.</div>
+        <div id="stockmarket-display"></div>
+      </div>
+    </div>
+
     <div class="insight-block" id="allout-block" style="display:none;">
       <div class="section-title"><span class="bar"></span>⚡ All-Out Attack</div>
       <div class="kpi-card" style="border-color:rgba(255,77,109,.4);background:rgba(255,77,109,.06);">
@@ -1277,6 +1427,13 @@ button:active{ transform: translateY(1px) scale(.97); }
     <div id="earnings"></div>
     <div class="section-title"><span class="bar"></span>MW Winners Log</div>
     <div id="mw-prizes"></div>
+    <div class="section-title"><span class="bar"></span>Miracle Week <span id="miracle-badge"></span></div>
+    <div class="kpi-card">
+      <h3>What would it take to reach your target?</h3>
+      <div class="sub">Points per GW needed over the remaining season to climb into prize contention</div>
+      <div id="miracle-display"></div>
+    </div>
+
     <div class="section-title"><span class="bar"></span>Season Report</div>
     <div class="kpi-card">
       <h3>Preview the end-of-season summary</h3>
@@ -1507,7 +1664,7 @@ const FEATURE_REGISTRY = {
   deathPlayer:     { title: "The Death Player",          minGW: 10, category: "insight" },
   lostPoints:      { title: "Lost Points Index",         minGW: 8,  category: "insight" },
   actualVsPerfect: { title: "Actual vs Perfect You",     minGW: 10, category: "insight" },
-  whatIf:          { title: "What-If Machine",           minGW: 15, category: "simulation" },
+  whatIf:          { title: "What-If Machine",           minGW: 5,  category: "simulation" },
   butterflyEffect: { title: "Butterfly Effect",          minGW: 25, category: "insight" },
   playerBattleground: { title: "Ownership Battleground", minGW: 10, category: "insight" },
 
@@ -1521,7 +1678,7 @@ const FEATURE_REGISTRY = {
 
   // COMPETITION
   powerRankings:   { title: "Power Rankings",            minGW: 12, category: "competition" },
-  stockMarket:     { title: "GW Stock Market",           minGW: 18, category: "competition" },
+  stockMarket:     { title: "GW Stock Market",           minGW: 5,  category: "competition" },
   clutchIndex:     { title: "Clutch Index",              minGW: 20, category: "competition" },
   pressureZones:   { title: "Pressure Zones",            minGW: 20, category: "competition" },
   prizeBattle:     { title: "Prize Battle",              minGW: 25, category: "competition" },
@@ -1543,14 +1700,16 @@ const FEATURE_REGISTRY = {
   seasonStory:     { title: "Season Story",              minGW: 20, category: "meta" },
   secretAwards:    { title: "Secret Awards",             minGW: 20, category: "meta" },
   greatCollapse:   { title: "The Great Collapse",        minGW: 20, category: "meta" },
-  miracleWeek:     { title: "Miracle Week",              minGW: 15, category: "meta" },
-  comebackKing:    { title: "Comeback King",             minGW: 15, category: "meta" },
+  miracleWeek:     { title: "Miracle Week",              minGW: 3,  category: "meta" },
+  comebackKing:    { title: "Comeback King",             minGW: 5,  category: "meta" },
   transferLab:     { title: "Transfer Lab",              minGW: 8,  category: "meta" },
   transferHallOfShame: { title: "Transfer Hall of Shame",minGW: 12, category: "meta" },
   oneThatGotAway:  { title: "The One That Got Away",     minGW: 15, category: "meta" },
-  efficiencyLeague:{ title: "Efficiency League",         minGW: 18, category: "meta" },
+  efficiencyLeague:{ title: "Efficiency League",         minGW: 5,  category: "meta" },
   fplIQ:           { title: "FPL IQ",                    minGW: 1,  category: "meta" },
-  seasonMeta:      { title: "Tactical Meta",             minGW: 15, category: "meta" },
+  seasonMeta:      { title: "Tactical Meta",             minGW: 8,  category: "meta" },
+  chipTracker:     { title: "Chip Tracker",              minGW: 1,  category: "insight" },
+  raceChart:       { title: "Race Chart",                minGW: 2,  category: "insight" },
   liveCommentary:  { title: "Live Commentary",           minGW: 20, category: "live" },
 };
 
@@ -3559,7 +3718,7 @@ async function renderStandings(){
       <div class="pos">${i+1}</div>
       <div class="avatar ${managerClubs[m.id]?'has-crest':''}">${managerClubs[m.id] ? crestSvg(managerClubs[m.id], 'row'+m.id) : initials(m.teamName)}</div>
       <div class="rinfo"><div class="team">${m.teamName}</div><div class="mgr">${m.managerName}</div></div>
-      <div class="rpts"><b>${mainVal}</b><span>${subVal}</span></div>
+      <div class="rpts"><b>${mainVal}</b><span>${subVal}</span>${mode==="overall" ? formStripHtml(m) : ""}</div>
     </div>`;
   }).join("");
 }
@@ -4175,6 +4334,8 @@ document.addEventListener("click", async (e) => {
       <div class="squad-header"><div style="font-size:22px">🔥</div><div><h2>Title Race</h2><p>The 5 closest gaps anywhere in the table</p></div></div>
       ${closest.map(g=>`<div class="top5-row"><div class="n">#${g.posA}</div><div class="t">${g.a.teamName} vs ${g.b.teamName}</div><div class="v">${g.gap} pt${g.gap===1?'':'s'}</div></div>`).join("")}
     `);
+  } else if(type === "racechart"){
+    openRaceChart();
   } else if(type === "nemesis"){
     const ranks = computeRankHistory();
     const adjCount = {};
@@ -4946,6 +5107,591 @@ document.getElementById("standings").addEventListener("click", async (e)=>{
 
 async function renderAll(){ renderHeroStats(); await renderStandings(); }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// NEW FEATURES: Form Pills · Chip Tracker · Race Chart · What-If Machine
+//               Miracle Week · Comeback King · Tactical Meta
+//               GW Stock Market · Efficiency League
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ── Helper: per-GW league average from already-loaded manager history ──────
+function gwAvgPoints(gw){
+  const pts = managers.map(m=>m.history.find(h=>h.gw===gw)?.points).filter(p=>p!==undefined);
+  return pts.length ? pts.reduce((s,v)=>s+v,0)/pts.length : 0;
+}
+
+// ── Form Pills ─────────────────────────────────────────────────────────────
+// Returns an HTML string of 5 coloured dots showing last-5 GW scores
+// relative to the league average that week. Called from renderStandings().
+function formStripHtml(m){
+  if(!GW_COUNT||GW_COUNT<1) return "";
+  const last5=[];
+  for(let g=Math.max(1,GW_COUNT-4);g<=GW_COUNT;g++){
+    const pts=m.history.find(h=>h.gw===g)?.points;
+    last5.push({gw:g,pts:pts??null,avg:gwAvgPoints(g)});
+  }
+  const pills=last5.map(({pts,avg})=>{
+    if(pts===null) return `<span class="form-dot grey"></span>`;
+    const diff=pts-avg;
+    const cls=diff>3?"green":diff<-3?"red":"amber";
+    return `<span class="form-dot ${cls}" title="${pts} pts (avg ${Math.round(avg)})"></span>`;
+  }).join("");
+  return `<div class="form-strip">${pills}</div>`;
+}
+
+// ── Chip Tracker ───────────────────────────────────────────────────────────
+const CHIP_META={
+  wc1:   {label:"🃏 WC1",tip:"Wildcard (GW1–19)"},
+  wc2:   {label:"🃏 WC2",tip:"Wildcard (GW20–38)"},
+  "3xc": {label:"🎯 TC", tip:"Triple Captain"},
+  bboost:{label:"🔋 BB", tip:"Bench Boost"},
+  freehit:{label:"🆓 FH",tip:"Free Hit"},
+};
+function chipTypeFromPlay(chip,gw){
+  if(chip==="wildcard") return gw<=19?"wc1":"wc2";
+  return chip;
+}
+async function renderChipTracker(){
+  const el=document.getElementById("chip-tracker-body");
+  if(!el) return;
+  document.getElementById("chip-tracker-badge").innerHTML=newBadgeHtml("chipTracker");
+  if(!GW_COUNT||!featureUnlocked("chipTracker")){el.innerHTML=`<div class="sub">Unlocks after GW1.</div>`;return;}
+
+  const chipCols=["wc1","wc2","3xc","bboost","freehit"];
+  // Build chip map per manager; use chipsPlayed if sync.js already wrote it,
+  // otherwise fall back to reading all gwSquads (slower but always works)
+  const managerChips=await Promise.all(managers.map(async m=>{
+    const plays={};
+    if(m.chipsPlayed&&m.chipsPlayed.length){
+      m.chipsPlayed.forEach(c=>{const t=chipTypeFromPlay(c.chip,c.gw);plays[t]=c.gw;});
+    } else {
+      const rows=await getManagerSquadHistory(m.id);
+      rows.forEach(r=>{if(r.chip){const t=chipTypeFromPlay(r.chip,r.gw);plays[t]=r.gw;}});
+    }
+    return {m,plays};
+  }));
+
+  const usedCount={};
+  chipCols.forEach(c=>usedCount[c]=0);
+  managerChips.forEach(({plays})=>chipCols.forEach(c=>{if(plays[c])usedCount[c]++;}));
+
+  el.innerHTML=`
+    <div class="chip-tracker-table">
+      <div class="ct-header">
+        <div class="ct-name">Manager</div>
+        ${chipCols.map(c=>`<div class="ct-chip" style="cursor:pointer" title="${CHIP_META[c].tip}">${CHIP_META[c].label}</div>`).join("")}
+      </div>
+      <div class="ct-summary">
+        <div class="ct-name ct-muted">Used</div>
+        ${chipCols.map(c=>`<div class="ct-chip ct-muted">${usedCount[c]}/${managers.length}</div>`).join("")}
+      </div>
+      ${managerChips.map(({m,plays})=>`
+        <div class="ct-row">
+          <div class="ct-name">${m.teamName}</div>
+          ${chipCols.map(c=>plays[c]
+            ?`<div class="ct-chip ct-used">GW${plays[c]}</div>`
+            :`<div class="ct-chip ct-avail">✓</div>`
+          ).join("")}
+        </div>`).join("")}
+    </div>`;
+
+  // Tap any chip column header → drill-down sheet
+  el.querySelectorAll(".ct-header .ct-chip").forEach((hdr,i)=>{
+    hdr.addEventListener("click",()=>{
+      const col=chipCols[i];
+      const used=managerChips.filter(({plays})=>plays[col]).sort((a,b)=>a.plays[col]-b.plays[col]);
+      const avail=managerChips.filter(({plays})=>!plays[col]);
+      openSheet(`
+        <div class="squad-header"><div style="font-size:26px">${CHIP_META[col].label.split(" ")[0]}</div>
+        <div><h2>${CHIP_META[col].tip}</h2><p>${used.length} used · ${avail.length} still available</p></div></div>
+        ${used.length?`<div class="section-title" style="margin-top:0"><span class="bar"></span>Played</div>
+          ${used.map(({m,plays})=>{
+            const h=m.history.find(x=>x.gw===plays[col]);
+            const avg=gwAvgPoints(plays[col]);
+            const diff=h?h.points-avg:0;
+            return `<div class="top5-row"><div class="n">GW${plays[col]}</div><div class="t">${m.teamName}</div>
+              <div class="v" style="color:${diff>=0?"var(--green)":"var(--red)"}">${h?h.points+" pts":"—"}</div></div>`;
+          }).join("")}`:""}
+        ${avail.length?`<div class="section-title"><span class="bar"></span>Still Available</div>
+          ${avail.map(({m})=>`<div class="top5-row"><div class="t">${m.teamName}</div>
+            <div class="v ct-avail-badge">✓ Available</div></div>`).join("")}`:""}
+      `);
+    });
+  });
+}
+
+// ── Race Chart ─────────────────────────────────────────────────────────────
+function renderRaceChart(){
+  const el=document.getElementById("race-chart-card");
+  if(!el) return;
+  document.getElementById("race-chart-badge").innerHTML=newBadgeHtml("raceChart");
+  if(!GW_COUNT||GW_COUNT<2){
+    el.innerHTML=`<h3>🏁 Title Race Chart</h3><div class="sub">Needs 2+ gameweeks of data.</div>`;
+    return;
+  }
+  const ranks=computeRankHistory();
+  const me=managers.find(m=>m.teamName===ident.team);
+  const top5=[...managers].sort((a,b)=>b.totalPoints-a.totalPoints).slice(0,5);
+  const W=280,H=80,maxRank=managers.length;
+  const xStep=W/Math.max(GW_COUNT-1,1);
+  const yScale=H/(maxRank-1);
+  const colors=["#FFD700","#C0C0C0","#CD7F32","#7EB8F7","#F77EAA"];
+
+  const lines=top5.map((m,idx)=>{
+    const isMe=me&&m.id===me.id;
+    const pts=ranks[m.id].map((r,i)=>`${Math.round(i*xStep)},${Math.round((r-1)*yScale)}`).join(" ");
+    return `<polyline points="${pts}" fill="none" stroke="${isMe?"var(--accent2)":colors[idx]||"#888"}" stroke-width="${isMe?2.5:1.5}" opacity="${isMe?1:0.65}"/>`;
+  }).join("");
+
+  el.innerHTML=`
+    <h3>🏁 Title Race</h3>
+    <div class="sub">Top 5 managers · rank over time · tap for full chart</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;margin:10px 0;overflow:visible">
+      <line x1="0" y1="0" x2="${W}" y2="0" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3,3"/>
+      <line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3,3"/>
+      ${lines}
+    </svg>
+    <div class="race-legend">
+      ${top5.map((m,i)=>`<span class="race-leg-dot" style="background:${me&&m.id===me.id?"var(--accent2)":colors[i]||"#888"}"></span><span class="race-leg-name">${m.teamName}</span>`).join("")}
+    </div>
+    <div class="tap-more">tap for all ${managers.length} →</div>`;
+  el.dataset.detail="racechart";
+}
+
+function openRaceChart(){
+  if(!GW_COUNT) return;
+  const ranks=computeRankHistory();
+  const me=managers.find(m=>m.teamName===ident.team);
+  const W=330,H=Math.max(260,managers.length*6);
+  const xStep=W/Math.max(GW_COUNT-1,1);
+  const yScale=H/(managers.length-1);
+  const hue=i=>`hsl(${(i*137.5)%360},65%,60%)`;
+  const lines=managers.map((m,idx)=>{
+    const isMe=me&&m.id===me.id;
+    const pts=ranks[m.id].map((r,i)=>`${Math.round(i*xStep)},${Math.round((r-1)*yScale)}`).join(" ");
+    return `<polyline points="${pts}" fill="none" stroke="${isMe?"#FFD700":hue(idx)}" stroke-width="${isMe?3:1}" opacity="${isMe?1:0.3}"><title>${m.teamName}</title></polyline>`;
+  }).join("");
+  const gwLabels=[];
+  for(let g=1;g<=GW_COUNT;g+=Math.max(1,Math.ceil(GW_COUNT/6))){
+    gwLabels.push(`<text x="${Math.round((g-1)*xStep)}" y="${H+16}" fill="var(--muted)" font-size="9" text-anchor="middle">GW${g}</text>`);
+  }
+  const rankLabels=[1,Math.ceil(managers.length/2),managers.length].map(r=>
+    `<text x="-6" y="${Math.round((r-1)*yScale)+3}" fill="var(--muted)" font-size="9" text-anchor="end">${r}</text>`
+  ).join("");
+  openSheet(`
+    <div class="squad-header"><div style="font-size:22px">🏁</div>
+    <div><h2>Title Race</h2><p>All ${managers.length} managers · GW1–${GW_COUNT}${me?" · gold = you":""}</p></div></div>
+    <div style="overflow-x:auto;padding:4px 0">
+      <svg viewBox="-20 -10 ${W+30} ${H+30}" style="min-width:${W+20}px;width:100%">
+        ${[1,Math.ceil(managers.length/2),managers.length].map(r=>`<line x1="0" y1="${Math.round((r-1)*yScale)}" x2="${W}" y2="${Math.round((r-1)*yScale)}" stroke="var(--line)" stroke-width="0.4" stroke-dasharray="4,4"/>`).join("")}
+        ${rankLabels}${gwLabels.join("")}${lines}
+      </svg>
+    </div>
+    <div class="sub" style="margin-top:8px">Rank 1 at top · rank ${managers.length} at bottom${me?" · your line is gold":""}</div>
+  `);
+}
+
+// ── What-If Machine ────────────────────────────────────────────────────────
+async function renderWhatIfMachine(){
+  const el=document.getElementById("whatif-display");
+  if(!el) return;
+  document.getElementById("whatif-badge").innerHTML=newBadgeHtml("whatIf");
+  if(!featureUnlocked("whatIf")||!GW_COUNT){
+    el.innerHTML=`<div class="sub">Unlocks after GW${FEATURE_META.whatIf?.minGW||5} — needs squad history to run the simulations.</div>`;
+    return;
+  }
+  if(!ident.team){el.innerHTML=`<div class="sub">Set your identity (tap your team in the table) to see your personal What-Ifs.</div>`;return;}
+  const me=managers.find(m=>m.teamName===ident.team);
+  if(!me){el.innerHTML=`<div class="sub">Manager not found.</div>`;return;}
+  el.innerHTML=`<div class="sub">Simulating your season…</div>`;
+  const squads=await getManagerSquadHistory(me.id);
+  if(!squads.length){el.innerHTML=`<div class="sub">No squad data yet.</div>`;return;}
+
+  let realTotal=0,perfectCapTotal=0,noHitsTotal=0,bestBenchTotal=0;
+  squads.forEach(sq=>{
+    const histEntry=me.history.find(h=>h.gw===sq.gw);
+    if(!histEntry) return;
+    realTotal+=histEntry.points;
+    noHitsTotal+=histEntry.points+(histEntry.transferCost||0);
+    if(sq.starting&&sq.starting.length){
+      const startingPts=sq.starting.map(p=>p.pts||0);
+      const capPick=sq.starting.find(p=>p.isCaptain)||sq.starting[0];
+      const mult=capPick.multiplier||2;
+      const actualBonus=(capPick.pts||0)*(mult-1);
+      const bestRaw=Math.max(...startingPts);
+      perfectCapTotal+=histEntry.points-actualBonus+bestRaw*(mult-1);
+      const benchPts=(sq.bench||[]).map(p=>p.pts||0);
+      const worstStart=Math.min(...startingPts);
+      const bestSwap=Math.max(0,...benchPts.map(bp=>bp>worstStart?bp-worstStart:0));
+      bestBenchTotal+=histEntry.points+bestSwap;
+    } else {
+      perfectCapTotal+=histEntry.points;
+      bestBenchTotal+=histEntry.points;
+    }
+  });
+
+  const diff=(val,real)=>{const d=Math.round(val-real);return `<span style="color:var(--${d>=0?"green":"red"})">${d>=0?"+":""}${d}</span>`;};
+  el.innerHTML=`
+    <div class="whatif-intro">Your real total: <strong>${realTotal} pts</strong> across GW1–${GW_COUNT}. What if…</div>
+    <div class="whatif-grid">
+      <div class="whatif-card">
+        <div class="wi-icon">🎯</div>
+        <div class="wi-label">Perfect Captain</div>
+        <div class="wi-val">${Math.round(perfectCapTotal)} pts</div>
+        <div class="wi-delta">${diff(perfectCapTotal,realTotal)}</div>
+        <div class="wi-sub">Best player in your starting XI captained every week</div>
+      </div>
+      <div class="whatif-card">
+        <div class="wi-icon">🚫</div>
+        <div class="wi-label">No Transfer Hits</div>
+        <div class="wi-val">${Math.round(noHitsTotal)} pts</div>
+        <div class="wi-delta">${diff(noHitsTotal,realTotal)}</div>
+        <div class="wi-sub">Every -4 and -8 penalty refunded in full</div>
+      </div>
+      <div class="whatif-card">
+        <div class="wi-icon">🪑</div>
+        <div class="wi-label">Auto-Sub Heaven</div>
+        <div class="wi-val">${Math.round(bestBenchTotal)} pts</div>
+        <div class="wi-delta">${diff(bestBenchTotal,realTotal)}</div>
+        <div class="wi-sub">Best bench player swapped in whenever they outscored a starter</div>
+      </div>
+    </div>
+    <div class="sub" style="margin-top:10px">${squads.length} gameweeks of squad data used · simulations are exact, not estimated</div>`;
+}
+
+// ── Miracle Week ───────────────────────────────────────────────────────────
+function renderMiracleWeek(){
+  const el=document.getElementById("miracle-display");
+  if(!el) return;
+  document.getElementById("miracle-badge").innerHTML=newBadgeHtml("miracleWeek");
+  if(!GW_COUNT||!featureUnlocked("miracleWeek")){el.innerHTML=`<div class="sub">Unlocks after GW${FEATURE_META.miracleWeek?.minGW||3}.</div>`;return;}
+  const remaining=38-GW_COUNT;
+  if(remaining<=0){el.innerHTML=`<div class="sub">Season complete — no miracle weeks left!</div>`;return;}
+  const sorted=[...managers].sort((a,b)=>b.totalPoints-a.totalPoints);
+  const me=managers.find(m=>m.teamName===ident.team);
+  const myRank=me?sorted.findIndex(m=>m.id===me.id)+1:null;
+  const myTotal=me?me.totalPoints:0;
+  const myAvg=me?me.history.reduce((s,h)=>s+h.points,0)/Math.max(me.history.length,1):0;
+  const targets=[1,3,5,10].filter(t=>!myRank||t<myRank);
+
+  if(!targets.length){
+    el.innerHTML=`<div class="sub">You're already in the top ${myRank} — just keep the foot down 🏆</div>`;
+    return;
+  }
+  el.innerHTML=`
+    <div class="sub">${remaining} GWs remaining${me?` · Your avg: ${Math.round(myAvg)} pts/GW · Current rank: #${myRank}`:" · Set your identity for personalised targets"}</div>
+    ${targets.map(target=>{
+      const targetM=sorted[target-1];
+      if(!targetM) return "";
+      const gap=targetM.totalPoints-myTotal;
+      if(gap<=0) return `<div class="miracle-row"><div class="mir-target">Top ${target}</div><div class="mir-need">Already there!</div><div class="mir-label">✅</div></div>`;
+      const ptsPerGw=gap/remaining;
+      const vsAvg=ptsPerGw-myAvg;
+      const label=vsAvg<=2?"🟢 Realistic":vsAvg<=8?"🟡 Difficult":"🔴 Miracle";
+      return `<div class="miracle-row">
+        <div class="mir-target">Top ${target} <span style="color:var(--muted);font-size:10px">(${targetM.teamName})</span></div>
+        <div class="mir-need">+${gap} gap · need ${Math.ceil(ptsPerGw)}/GW</div>
+        <div class="mir-label">${label}</div>
+      </div>`;
+    }).join("")}`;
+}
+
+// ── Comeback King ──────────────────────────────────────────────────────────
+function renderComebackKing(){
+  const el=document.getElementById("comeback-display");
+  if(!el) return;
+  document.getElementById("comeback-badge").innerHTML=newBadgeHtml("comebackKing");
+  if(!featureUnlocked("comebackKing")||GW_COUNT<3){
+    el.innerHTML=`<div class="sub">Unlocks after GW${FEATURE_META.comebackKing?.minGW||5} — needs enough rank history for a trend to mean something.</div>`;
+    return;
+  }
+  const ranks=computeRankHistory();
+  const stories=managers.map(m=>{
+    const series=ranks[m.id];
+    const worst=Math.max(...series);
+    const best=Math.min(...series);
+    const current=series[series.length-1];
+    return {m,worst,best,current,rise:worst-current,fall:current-best};
+  });
+  const biggestClimb=[...stories].sort((a,b)=>b.rise-a.rise)[0];
+  const biggestFall=[...stories].sort((a,b)=>b.fall-a.fall)[0];
+  el.innerHTML=`
+    <div class="comeback-card rise">
+      <div class="cb-icon">📈</div>
+      <div class="cb-content">
+        <div class="cb-title">Comeback King</div>
+        <div class="cb-name">${biggestClimb.m.teamName}</div>
+        <div class="cb-detail">Was as low as <strong>#${biggestClimb.worst}</strong> · now <strong>#${biggestClimb.current}</strong> · climbed ${biggestClimb.rise} places</div>
+      </div>
+    </div>
+    <div class="comeback-card fall" style="margin-bottom:0">
+      <div class="cb-icon">📉</div>
+      <div class="cb-content">
+        <div class="cb-title">Biggest Collapse</div>
+        <div class="cb-name">${biggestFall.m.teamName}</div>
+        <div class="cb-detail">Was as high as <strong>#${biggestFall.best}</strong> · now <strong>#${biggestFall.current}</strong> · dropped ${biggestFall.fall} places</div>
+      </div>
+    </div>`;
+}
+
+// ── Tactical Meta ──────────────────────────────────────────────────────────
+async function renderTacticalMeta(){
+  const el=document.getElementById("tacticalmeta-display");
+  if(!el) return;
+  document.getElementById("tacticalmeta-badge").innerHTML=newBadgeHtml("seasonMeta");
+  if(!featureUnlocked("seasonMeta")||GW_COUNT<5){
+    el.innerHTML=`<div class="sub">Unlocks at GW${FEATURE_META.seasonMeta?.minGW||8} — needs enough accumulated data for patterns to be meaningful.</div>`;
+    return;
+  }
+  el.innerHTML=`<div class="sub">Crunching the numbers…</div>`;
+  const [roiSnaps,lpSnaps,avpSnaps,chipSnaps]=await Promise.all([
+    Promise.all(managers.map(m=>getDoc(doc(db,`transferROI/${m.id}`)))),
+    Promise.all(managers.map(m=>getDoc(doc(db,`lostPoints/${m.id}`)))),
+    Promise.all(managers.map(m=>getDoc(doc(db,`actualVsPerfect/${m.id}`)))),
+    Promise.all(managers.map(m=>getDoc(doc(db,`chipPerformance/${m.id}`)))),
+  ]);
+  const insights=[];
+
+  // 1 — Hit-takers vs patient managers
+  const hitMgrs=managers.filter(m=>m.history.some(h=>(h.transferCost||0)>0));
+  const noHitMgrs=managers.filter(m=>m.history.every(h=>!(h.transferCost||0)));
+  if(hitMgrs.length>=3&&noHitMgrs.length>=3){
+    const hitAvg=hitMgrs.reduce((s,m)=>s+m.totalPoints,0)/hitMgrs.length;
+    const noHitAvg=noHitMgrs.reduce((s,m)=>s+m.totalPoints,0)/noHitMgrs.length;
+    const d=Math.round(noHitAvg-hitAvg);
+    if(Math.abs(d)>1) insights.push({
+      icon:d>0?"🚫":"🎲",
+      title:d>0?`Patient managers are averaging ${d} pts more`:`Hit-takers are averaging ${Math.abs(d)} pts more`,
+      text:`${noHitMgrs.length} managers have taken no hits — they're ${d>0?"ahead":"behind"} of the ${hitMgrs.length} who have on average. ${d>0?"Free transfers are doing the heavy lifting.":"The gambles are paying off."}`
+    });
+  }
+
+  // 2 — Total bench waste
+  const totalBenchWaste=lpSnaps.reduce((s,snap)=>s+(snap.exists()?snap.data().totalLost||0:0),0);
+  const avgBenchWaste=Math.round(totalBenchWaste/managers.length);
+  if(avgBenchWaste>0) insights.push({
+    icon:"🪑",
+    title:`${avgBenchWaste} pts/manager wasted on the bench`,
+    text:`A total of ${totalBenchWaste} points have been left on benches in this league. On average that's ${avgBenchWaste} per manager — enough to shift ${Math.round(totalBenchWaste/5)} table positions.`
+  });
+
+  // 3 — Captain alpha
+  const avpData=avpSnaps.map(snap=>snap.exists()?snap.data():null).filter(Boolean);
+  if(avpData.length>=5){
+    const totalGap=avpData.reduce((s,d)=>s+(d.totalGap||0),0);
+    const totalGws=avpData.reduce((s,d)=>s+(d.processedGws||[]).length,0);
+    const avgGap=totalGws>0?Math.round(totalGap/totalGws):0;
+    if(avgGap>0) insights.push({
+      icon:"🎯",
+      title:`Average captaincy miss: ${avgGap} pts/GW`,
+      text:`Managers in this league leave ${avgGap} pts per gameweek on the table by not captaining their best-scoring player. That's ${Math.round(totalGap/avpData.length)} pts/manager over the season so far.`
+    });
+  }
+
+  // 4 — Chip timing
+  const allChips=chipSnaps.flatMap(snap=>snap.exists()?(snap.data().chips||[]):[]);
+  if(allChips.length>=2){
+    const goodChips=allChips.filter(c=>c.vsAvg>5).length;
+    const pct=Math.round(goodChips/allChips.length*100);
+    insights.push({
+      icon:"🃏",
+      title:`${pct}% of chips played have paid off`,
+      text:`${goodChips} of ${allChips.length} chips fired more than 5 pts above that week's league average. ${pct>60?"Timing has been solid overall.":pct>40?"Mixed results — some nailed it, others didn't.":"Most chips have misfired. The calendar's been cruel."}`
+    });
+    const tcChips=allChips.filter(c=>c.chip==="3xc");
+    if(tcChips.length>=2){
+      const avgTcPct=Math.round(tcChips.reduce((s,c)=>s+(c.percentile||50),0)/tcChips.length);
+      insights.push({
+        icon:"🎯",
+        title:`Triple Captain: ${tcChips.length} used · avg ${avgTcPct}th percentile that week`,
+        text:`Of the ${tcChips.length} Triple Captains played, managers averaged the ${avgTcPct}th percentile for that gameweek. ${avgTcPct>60?"The timing has generally been good.":"Most fired in below-average Triple Captain weeks."}`
+      });
+    }
+  }
+
+  // 5 — Transfer ROI
+  const roiData=roiSnaps.map(snap=>snap.exists()?snap.data():null).filter(d=>d&&d.totalTransfers>0);
+  if(roiData.length>=5){
+    const totalROI=roiData.reduce((s,d)=>s+(d.totalROI||0),0);
+    const totalT=roiData.reduce((s,d)=>s+(d.totalTransfers||0),0);
+    const avgROI=(totalROI/totalT).toFixed(1);
+    insights.push({
+      icon:parseFloat(avgROI)>=0?"📈":"📉",
+      title:`Average transfer ROI: ${parseFloat(avgROI)>=0?"+":""}${avgROI} pts/transfer`,
+      text:`Across ${totalT} transfers, managers have ${parseFloat(avgROI)>=0?"gained":"lost"} ${Math.abs(parseFloat(avgROI))} pts per move vs the player sold. ${parseFloat(avgROI)>=0?"The transfer market knowledge in this league is paying off.":"The grass has mostly been greener where you were."}`
+    });
+  }
+
+  if(!insights.length){el.innerHTML=`<div class="sub">Not enough data yet — check back after GW${FEATURE_META.seasonMeta?.minGW||8}.</div>`;return;}
+  el.innerHTML=insights.map(ins=>`
+    <div class="meta-insight">
+      <div class="meta-icon">${ins.icon}</div>
+      <div class="meta-body"><div class="meta-title">${ins.title}</div><div class="meta-text">${ins.text}</div></div>
+    </div>`).join("");
+}
+
+// ── GW Stock Market ────────────────────────────────────────────────────────
+const STOCK_BASE=100;
+function computeStockPrice(m){
+  if(!GW_COUNT) return STOCK_BASE;
+  const last5=m.history.slice(-5);
+  if(!last5.length) return STOCK_BASE;
+  const myAvg=last5.reduce((s,h)=>s+h.points,0)/last5.length;
+  // league avg over the same last-5 GWs
+  let sum=0,count=0;
+  for(let g=Math.max(1,GW_COUNT-4);g<=GW_COUNT;g++){
+    managers.forEach(mgr=>{const h=mgr.history.find(x=>x.gw===g);if(h){sum+=h.points;count++;}});
+  }
+  const leagueAvg=count?sum/count:50;
+  return Math.round((myAvg/leagueAvg)*STOCK_BASE*10)/10;
+}
+function computePrevPrice(m){
+  const prev5=m.history.slice(-6,-1);
+  if(!prev5.length) return computeStockPrice(m);
+  const myAvg=prev5.reduce((s,h)=>s+h.points,0)/prev5.length;
+  let sum=0,count=0;
+  prev5.forEach(h=>{
+    managers.forEach(mgr=>{const e=mgr.history.find(x=>x.gw===h.gw);if(e){sum+=e.points;count++;}});
+  });
+  const la=count?sum/count:50;
+  return Math.round((myAvg/la)*STOCK_BASE*10)/10;
+}
+function getPortfolio(){
+  try{return JSON.parse(localStorage.getItem("fpl_stock_portfolio")||"{}")||{};}catch{return {};}
+}
+function savePortfolio(p){localStorage.setItem("fpl_stock_portfolio",JSON.stringify(p));}
+function showToast(msg){
+  let t=document.getElementById("fpl-toast");
+  if(!t){t=document.createElement("div");t.id="fpl-toast";t.style.cssText="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--text);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.4);pointer-events:none;";document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity="1";
+  clearTimeout(t._to);t._to=setTimeout(()=>{t.style.opacity="0";},2200);
+}
+async function renderStockMarket(){
+  const el=document.getElementById("stockmarket-display");
+  if(!el) return;
+  document.getElementById("stockmarket-badge").innerHTML=newBadgeHtml("stockMarket");
+  if(!featureUnlocked("stockMarket")||GW_COUNT<3){
+    el.innerHTML=`<div class="sub">Unlocks after GW${FEATURE_META.stockMarket?.minGW||5} — needs form history to price the stocks.</div>`;
+    return;
+  }
+  const portfolio=getPortfolio();
+  if(!portfolio.coins) portfolio.coins=10000;
+  if(!portfolio.shares) portfolio.shares={};
+  const priced=managers.map(m=>{
+    const price=computeStockPrice(m);
+    const prev=computePrevPrice(m);
+    const chg=Math.round((price-prev)*10)/10;
+    const shares=portfolio.shares[m.id]||0;
+    return{m,price,chg,shares};
+  }).sort((a,b)=>b.price-a.price);
+  const portfolioValue=priced.reduce((s,{price,shares})=>s+price*shares,portfolio.coins);
+  el.innerHTML=`
+    <div class="stock-portfolio-bar">
+      <span class="sp-label">💰 Your portfolio</span>
+      <span class="sp-val">${Math.round(portfolioValue).toLocaleString()}</span>
+      <span class="sp-coins">${Math.round(portfolio.coins).toLocaleString()} coins free</span>
+    </div>
+    <div class="stock-table">
+      <div class="st-header">
+        <div class="st-name">Manager</div>
+        <div class="st-price">Price</div>
+        <div class="st-chg">Δ</div>
+        <div class="st-own">Own</div>
+        <div class="st-act">Trade</div>
+      </div>
+      ${priced.map(({m,price,chg,shares})=>`
+        <div class="st-row">
+          <div class="st-name">${m.teamName}</div>
+          <div class="st-price">${price}</div>
+          <div class="st-chg" style="color:${chg>=0?"var(--green)":"var(--red)"}">${chg>=0?"+":""}${chg}</div>
+          <div class="st-own">${shares||"—"}</div>
+          <div class="st-act">
+            <button class="stock-btn buy" data-id="${m.id}" data-price="${price}">Buy</button>
+            ${shares>0?`<button class="stock-btn sell" data-id="${m.id}" data-price="${price}">Sell</button>`:""}
+          </div>
+        </div>`).join("")}
+    </div>
+    <div class="sub" style="margin-top:8px">Prices move with last-5 GW form. Start with 10,000 coins. Portfolio saved in your browser.</div>`;
+  el.querySelectorAll(".stock-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const id=parseInt(btn.dataset.id);
+      const price=parseFloat(btn.dataset.price);
+      const p=getPortfolio();
+      if(!p.coins) p.coins=10000;
+      if(!p.shares) p.shares={};
+      if(btn.classList.contains("buy")){
+        if(p.coins<price){showToast("Not enough coins!");return;}
+        p.coins-=price;
+        p.shares[id]=(p.shares[id]||0)+1;
+        showToast(`Bought 1 share · ${Math.round(p.coins).toLocaleString()} coins left`);
+      } else {
+        if(!p.shares[id]){return;}
+        p.coins+=price;
+        p.shares[id]--;
+        if(!p.shares[id]) delete p.shares[id];
+        showToast(`Sold 1 share · ${Math.round(p.coins).toLocaleString()} coins`);
+      }
+      savePortfolio(p);
+      safeRender(renderStockMarket,"renderStockMarket");
+    });
+  });
+}
+
+// ── Efficiency League ──────────────────────────────────────────────────────
+function renderEfficiencyLeague(){
+  const el=document.getElementById("efficiency-display");
+  if(!el) return;
+  document.getElementById("efficiency-badge").innerHTML=newBadgeHtml("efficiencyLeague");
+  if(!featureUnlocked("efficiencyLeague")||GW_COUNT<3){
+    el.innerHTML=`<div class="sub">Unlocks after GW${FEATURE_META.efficiencyLeague?.minGW||5} — needs team value history.</div>`;
+    return;
+  }
+  const effData=managers.map(m=>{
+    const gwsWithVal=m.history.filter(h=>h.value&&h.value>0);
+    if(!gwsWithVal.length) return null;
+    // efficiency per GW = points per £1m = pts * 10 / value (value is in 0.1m units)
+    const avgEff=gwsWithVal.reduce((s,h)=>s+(h.points*10/h.value),0)/gwsWithVal.length;
+    return{m,eff:Math.round(avgEff*100)/100,gwCount:gwsWithVal.length};
+  }).filter(Boolean).sort((a,b)=>b.eff-a.eff);
+  if(!effData.length){el.innerHTML=`<div class="sub">No team value data yet — check back after GW1.</div>`;return;}
+  const maxEff=effData[0].eff;
+  const me=managers.find(m=>m.teamName===ident.team);
+  const myEntry=me?effData.find(d=>d.m.id===me.id):null;
+  const myRank=myEntry?effData.indexOf(myEntry)+1:null;
+  const realRankOf=m=>[...managers].sort((a,b)=>b.totalPoints-a.totalPoints).findIndex(x=>x.id===m.id)+1;
+  el.innerHTML=`
+    <div class="sub">Points per £1m team value · avg across the season${myRank?` · You're ranked #${myRank} here vs #${realRankOf(me)} overall`:""}</div>
+    ${effData.slice(0,10).map((d,i)=>{
+      const rr=realRankOf(d.m);
+      const diff=rr-(i+1);
+      const isMe=me&&d.m.id===me.id;
+      return `<div class="eff-row ${isMe?"eff-me":""}">
+        <div class="eff-rank">${i+1}</div>
+        <div class="eff-name">${d.m.teamName}</div>
+        <div class="eff-bar-bg"><div class="eff-bar" style="width:${Math.round(d.eff/maxEff*100)}%"></div></div>
+        <div class="eff-val">${d.eff}</div>
+        <div class="eff-real" title="vs overall rank">${diff>0?"+":""}${diff}</div>
+      </div>`;
+    }).join("")}
+    ${myEntry&&effData.indexOf(myEntry)>=10?`
+      <div class="eff-row eff-me" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">
+        <div class="eff-rank">${effData.indexOf(myEntry)+1}</div>
+        <div class="eff-name">${myEntry.m.teamName} (you)</div>
+        <div class="eff-bar-bg"><div class="eff-bar" style="width:${Math.round(myEntry.eff/maxEff*100)}%"></div></div>
+        <div class="eff-val">${myEntry.eff}</div>
+        <div class="eff-real">${realRankOf(me)-(effData.indexOf(myEntry)+1)>0?"+":""}${realRankOf(me)-(effData.indexOf(myEntry)+1)}</div>
+      </div>`:""}
+    <div class="tap-more" id="eff-see-all">tap to see all ${effData.length} →</div>`;
+  document.getElementById("eff-see-all")?.addEventListener("click",()=>{
+    openSheet(`
+      <div class="squad-header"><div style="font-size:22px">⚡</div><div><h2>Efficiency League</h2><p>Full ranking · pts per £1m team value</p></div></div>
+      ${effData.map((d,i)=>{
+        const rr=realRankOf(d.m);const diff=rr-(i+1);
+        return `<div class="top5-row"><div class="n">${i+1}</div><div class="t">${d.m.teamName}</div>
+          <div class="v">${d.eff} <span style="color:var(--muted);font-size:10px">(${diff>0?"+":""}${diff} vs table)</span></div></div>`;
+      }).join("")}`);
+  });
+}
+
 // One bad render must never be able to take the rest of the page down with
 // it — wrap every independent section so a failure in one (bad data for a
 // single manager, an edge case we didn't anticipate) can't silently prevent
@@ -5012,6 +5758,14 @@ async function boot(){
   safeRender(renderLostPoints, "renderLostPoints");
   safeRender(renderTransferLab, "renderTransferLab");
   safeRender(renderWhoCopiedWho, "renderWhoCopiedWho");
+  safeRender(renderChipTracker, "renderChipTracker");
+  safeRender(renderRaceChart, "renderRaceChart");
+  safeRender(renderWhatIfMachine, "renderWhatIfMachine");
+  safeRender(renderMiracleWeek, "renderMiracleWeek");
+  safeRender(renderComebackKing, "renderComebackKing");
+  safeRender(renderTacticalMeta, "renderTacticalMeta");
+  safeRender(renderStockMarket, "renderStockMarket");
+  safeRender(renderEfficiencyLeague, "renderEfficiencyLeague");
 
   renderDeadline();
   setInterval(renderDeadline, 1000);
@@ -5095,6 +5849,11 @@ async function boot(){
       safeRender(renderWhoCopiedWho, "renderWhoCopiedWho (live refresh)");
       safeRender(renderPrize, "renderPrize (live refresh)");
       safeRender(renderTransferActivity, "renderTransferActivity (live refresh)"); // this is the whole point pre-deadline — transfers change minute to minute
+      safeRender(renderRaceChart, "renderRaceChart (live refresh)");
+      safeRender(renderMiracleWeek, "renderMiracleWeek (live refresh)");
+      safeRender(renderComebackKing, "renderComebackKing (live refresh)");
+      safeRender(renderEfficiencyLeague, "renderEfficiencyLeague (live refresh)");
+      safeRender(renderStockMarket, "renderStockMarket (live refresh)");
       // Deliberately never stops itself — sync.js keeps running every 15
       // minutes indefinitely (corrections, the next GW going live, AI
       // content generating through the week), and an open tab should keep
