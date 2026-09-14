@@ -1017,6 +1017,34 @@ async function main() {
   const deepStats = await loadDeepStats(Object.keys(managerHistoryMap));
   await computeManagerDNA(managerHistoryMap, gw, deepStats);
   await computeFplIQ(managerHistoryMap, gw, deepStats);
+
+  // ── Chip summary ──────────────────────────────────────────────────────────
+  // Write a compact chipsPlayed array to each manager doc so the frontend
+  // Chip Tracker can show the full chip status table in one read (the managers
+  // collection) instead of reading every gwSquads subcollection.
+  // chipPerformance is written only on isFinal GWs; this block also catches
+  // chips played in the current (not-yet-final) GW via gwSquadFullByEntry.
+  try {
+    const chipSummaryWrites = managers.map(m => {
+      const entryId = String(m.entry);
+      const historical = (deepStats.chipMap[entryId]?.chips || []).map(c => ({ chip: c.chip, gw: c.gw }));
+      const historicalGwSet = new Set(historical.map(c => c.gw));
+      const currentChip = gwSquadFullByEntry[entryId]?.chip;
+      const allChips = [...historical];
+      if (currentChip && gw && !historicalGwSet.has(gw)) {
+        allChips.push({ chip: currentChip, gw });
+      }
+      if (!allChips.length) return null;
+      return db.doc(`managers/${entryId}`).set({ chipsPlayed: allChips }, { merge: true });
+    }).filter(Boolean);
+    if (chipSummaryWrites.length) {
+      await Promise.all(chipSummaryWrites);
+      console.log(`[chips] summary updated for ${chipSummaryWrites.length} managers`);
+    }
+  } catch (err) {
+    console.warn('[chips] summary write failed (non-critical):', err.message);
+  }
+  // ─────────────────────────────────────────────────────────────────────────
   await computeGotAway(managerHistoryMap, gwTransfersRollup, livePointsByElement, playersMeta, gw, isFinal);
   await computeDeathPlayer(gwSquadsRollup, managers, livePointsByElement, gw);
   await computeAchievements(gwResults, gwSquadsRollup, livePointsByElement, managerHistoryMap, gw, isFinal);
