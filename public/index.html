@@ -131,6 +131,9 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 .autopsy-text{margin-top:10px;font-size:12.5px;line-height:1.65;color:var(--text);}
 .autopsy-text p{margin:0 0 10px;}
 .autopsy-text p:last-child{margin-bottom:0;}
+.autopsy-headline{font-family:var(--font-d);font-size:16.5px;font-weight:800;line-height:1.3;margin:8px 0 4px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.autopsy-stat-hurt{margin-top:12px;padding:9px 12px;border-radius:10px;background:rgba(255,77,109,.09);border:1px solid rgba(255,77,109,.3);font-size:11.5px;line-height:1.45;color:var(--text);}
+.autopsy-stat-hurt b{color:var(--red);font-family:var(--font-m);font-size:10px;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:2px;}
 
 .insight-filter-bar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
 .if-pill,.sub-pill{background:var(--panel-glass);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-family:var(--font-m);font-size:11px;cursor:pointer;color:var(--muted);transition:all .15s;}
@@ -417,7 +420,26 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 
 .court-defendant{background:rgba(255,77,109,.07);border:1px solid rgba(255,77,109,.25);border-radius:10px;padding:10px 12px;margin-bottom:10px;}
 .court-defendant .cname{font-weight:700;font-size:13px;}
-.court-defendant .ccrime{font-size:11px;color:var(--muted);margin-top:2px;}
+.court-defendant .ccrime{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45;}
+.court-charge-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center;}
+.court-charge-pill{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-m);font-size:10px;font-weight:700;padding:3px 8px;border-radius:12px;background:rgba(255,77,109,.18);border:1px solid rgba(255,77,109,.4);color:var(--red);text-transform:uppercase;letter-spacing:.04em;}
+.court-repeat-pill{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-m);font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:12px;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.42);color:var(--gold);}
+.court-exhibits{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:10px;}
+.court-exhibits .ex-head{font-family:var(--font-m);font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent2);margin-bottom:5px;font-weight:700;}
+.court-exhibit-item{font-size:11.5px;line-height:1.45;color:var(--text);padding:3px 0;border-bottom:1px solid rgba(48,31,69,.5);}
+.court-exhibit-item:last-child{border-bottom:none;padding-bottom:0;}
+.court-exhibit-item b{font-family:var(--font-m);font-size:10px;color:var(--muted);margin-right:4px;}
+.court-sentence-box{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:11.5px;line-height:1.45;}
+.court-sentence-box.guilty{background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.38);color:var(--text);}
+.court-sentence-box.guilty b{color:var(--gold);font-family:var(--font-m);font-size:10px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px;}
+.court-sentence-box.innocent{background:rgba(57,255,136,.08);border:1px solid rgba(57,255,136,.3);color:var(--text);}
+.court-sentence-box.innocent b{color:var(--green);font-family:var(--font-m);font-size:10px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px;}
+.court-also-cited{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px dashed var(--line);font-size:11px;color:var(--muted);line-height:1.45;}
+.court-also-cited b{color:var(--text);}
+.court-rap-sheet{background:rgba(255,77,109,.06);border:1px solid rgba(255,77,109,.25);border-radius:10px;padding:9px 11px;margin-bottom:10px;}
+.court-rap-sheet .rs-title{font-family:var(--font-m);font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--red);margin-bottom:5px;font-weight:700;}
+.court-rap-row{display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;}
+.court-rap-row .rs-cnt{font-family:var(--font-m);color:var(--red);font-weight:700;}
 .court-section{margin-bottom:9px;}
 .court-section .ctitle{font-family:var(--font-m);font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px;}
 .court-section .ctext{font-size:12px;line-height:1.55;}
@@ -2621,11 +2643,17 @@ async function renderAutopsyCard(){
   }
   const data = snap.data();
   const paragraphs = String(data.text || "").split(/\n\n+/).map(p => `<p>${escapeHtml(p)}</p>`).join("");
+  const headlineHtml = data.headline ? `<div class="autopsy-headline">${escapeHtml(data.headline)}</div>` : "";
+  const hurtHtml = data.statThatHurts
+    ? `<div class="autopsy-stat-hurt"><b>💀 The Stat That Hurts</b>${escapeHtml(data.statThatHurts)}</div>`
+    : "";
   wrap.innerHTML = `
     <div class="kpi-card autopsy-card">
       <h3>📰 The Autopsy ${newBadgeHtml("autopsy")}</h3>
       <div class="sub">Gameweek ${data.gw} recap${isFallback ? ` · GW${GW_COUNT} still underway` : ""}</div>
+      ${headlineHtml}
       <div class="autopsy-text">${paragraphs}</div>
+      ${hurtHtml}
     </div>`;
 }
 
@@ -3610,6 +3638,43 @@ function courtVoteWrapHtml(myVote, hasIdentity, votingClosed){
   return `<div class="court-vote"><button class="guilty" data-v="guilty">🔴 Guilty</button><button class="innocent" data-v="innocent">🟢 Not Guilty</button></div>`;
 }
 
+function renderCourtHeaderAndExhibits(d){
+  const chargePill = d.chargeTitle
+    ? `<span class="court-charge-pill">${escapeHtml(d.chargeEmoji || "⚖️")} ${escapeHtml(d.chargeTitle)}</span>`
+    : "";
+  const repeatPill = (d.priorIndictments || 0) > 0
+    ? `<span class="court-repeat-pill">⚠️ Repeat Offender · Indictment #${d.priorIndictments + 1}</span>`
+    : "";
+  const chargeRow = (chargePill || repeatPill) ? `<div class="court-charge-row">${chargePill}${repeatPill}</div>` : "";
+  const exhibitsHtml = Array.isArray(d.exhibits) && d.exhibits.length
+    ? `<div class="court-exhibits">
+        <div class="ex-head">📋 Case Exhibits (The Receipts)</div>
+        ${d.exhibits.map((ex, i) => `<div class="court-exhibit-item"><b>Exhibit ${String.fromCharCode(65 + i)}:</b> ${escapeHtml(ex)}</div>`).join("")}
+      </div>`
+    : "";
+  return `
+    <div class="court-defendant">
+      ${chargeRow}
+      <div class="cname">⚖️ Defendant: ${escapeHtml(d.defendant?.teamName || "")}</div>
+      <div class="ccrime">${escapeHtml(d.defendant?.crime || "")}</div>
+    </div>
+    ${exhibitsHtml}`;
+}
+
+function renderCourtOutcomeBox(d, votes){
+  const v = courtVerdict(votes);
+  if(v.cls === "guilty" && d.proposedSentence){
+    return `<div class="court-sentence-box guilty"><b>🔨 Proposed Sentence</b>${escapeHtml(d.proposedSentence)}</div>`;
+  }
+  if(v.cls === "innocent" && d.acquittalNote){
+    return `<div class="court-sentence-box innocent"><b>🕊️ Acquittal Note</b>${escapeHtml(d.acquittalNote)}</div>`;
+  }
+  if(v.total === 0 && d.proposedSentence){
+    return `<div class="court-sentence-box guilty" style="opacity:.8"><b>🔨 Sentence If Convicted</b>${escapeHtml(d.proposedSentence)}</div>`;
+  }
+  return "";
+}
+
 async function renderFplCourt(){
   const el = document.getElementById("court-display");
   const titleEl = document.getElementById("court-title");
@@ -3632,15 +3697,18 @@ async function renderFplCourt(){
   const votingClosed = displayGw < GW_COUNT;
   titleEl.textContent = votingClosed ? `GW${displayGw} Tribunal (Archived)` : `GW${displayGw} Tribunal`;
 
+  const alsoCitedHtml = d.alsoCited
+    ? `<div class="court-also-cited">📎 <b>Also Cited (Probation):</b> ${escapeHtml(d.alsoCited.teamName)} — ${escapeHtml(d.alsoCited.chargeEmoji || "")} ${escapeHtml(d.alsoCited.chargeTitle || "")} (${escapeHtml(d.alsoCited.crime || "")})</div>`
+    : "";
+
   el.innerHTML = `
-    <div class="court-defendant">
-      <div class="cname">⚖️ Defendant: ${escapeHtml(d.defendant?.teamName || "")}</div>
-      <div class="ccrime">${escapeHtml(d.defendant?.crime || "")}</div>
-    </div>
+    ${renderCourtHeaderAndExhibits(d)}
     <div class="court-section"><div class="ctitle">🔴 Prosecution</div><div class="ctext">${escapeHtml(d.prosecution || "")}</div></div>
     <div class="court-section"><div class="ctitle">🟢 Defence</div><div class="ctext">${escapeHtml(d.defence || "")}</div></div>
     <div id="court-vote-wrap">${courtVoteWrapHtml(ballots.mine, !!me, votingClosed)}</div>
-    ${renderCourtTally(ballots)}`;
+    ${renderCourtTally(ballots)}
+    ${renderCourtOutcomeBox(d, ballots)}
+    ${alsoCitedHtml}`;
 
   if(!votingClosed && me && !ballots.mine){
     const wrap = el.querySelector("#court-vote-wrap");
@@ -3652,6 +3720,7 @@ async function renderFplCourt(){
           await setDoc(doc(db, `courtBallots/gw${displayGw}_${me.id}`), {
             gw: displayGw, entryId: me.id, teamName: me.teamName, vote: v, votedAt: serverTimestamp(),
           });
+          courtArchiveLoaded = false;
           renderFplCourt();
         } catch(err){
           wrap.innerHTML = err?.code === "permission-denied"
@@ -3680,24 +3749,51 @@ document.getElementById("court-archive-toggle").addEventListener("click", async 
   const cases = snaps.map((s, i) => s.exists() ? { gw: gws[i], ...s.data(), votes: tallies[i] } : null)
     .filter(Boolean).sort((a,b) => b.gw - a.gw);
   if(!cases.length){ listEl.innerHTML = `<div class="sub">No archived cases yet.</div>`; return; }
-  listEl.innerHTML = cases.map((c, idx) => {
+
+  // Build Season Rap Sheet (Most Wanted Conviction Board)
+  const rapMap = {};
+  cases.forEach(c => {
+    const name = c.defendant?.teamName;
+    if(!name) return;
+    if(!rapMap[name]) rapMap[name] = { name, indicted: 0, guilty: 0 };
+    rapMap[name].indicted++;
+    if(courtVerdict(c.votes).cls === "guilty") rapMap[name].guilty++;
+  });
+  const mostWanted = Object.values(rapMap)
+    .sort((a,b) => b.guilty - a.guilty || b.indicted - a.indicted)
+    .slice(0, 4);
+  const rapSheetHtml = mostWanted.length
+    ? `<div class="court-rap-sheet">
+        <div class="rs-title">🚨 Season Rap Sheet (Most Wanted)</div>
+        ${mostWanted.map(r => `<div class="court-rap-row"><span>${escapeHtml(r.name)}</span><span class="rs-cnt">${r.guilty} Guilty · ${r.indicted} Trial${r.indicted===1?"":"s"}</span></div>`).join("")}
+      </div>`
+    : "";
+
+  listEl.innerHTML = rapSheetHtml + cases.map((c, idx) => {
     const v = courtVerdict(c.votes);
     const vLabel = v.total === 0 ? "No votes" : v.cls === "hung" ? "Hung Jury" : v.cls === "guilty" ? "Guilty" : "Not Guilty";
+    const chargePrefix = c.chargeEmoji ? `${c.chargeEmoji} ` : "";
     return `<div class="court-archive-row" data-cidx="${idx}">
       <div class="cgw">GW${c.gw}</div>
-      <div class="cdef"><div class="t">${escapeHtml(c.defendant?.teamName || "")}</div><div class="crime">${escapeHtml(c.defendant?.crime || "")}</div></div>
+      <div class="cdef"><div class="t">${escapeHtml(c.defendant?.teamName || "")}</div><div class="crime">${chargePrefix}${escapeHtml(c.chargeTitle || c.defendant?.crime || "")}</div></div>
       <div class="cverdict ${v.cls}">${vLabel}</div>
     </div>`;
   }).join("");
+
   listEl.querySelectorAll(".court-archive-row").forEach(row => {
     row.addEventListener("click", () => {
       const c = cases[parseInt(row.dataset.cidx, 10)];
+      const alsoHtml = c.alsoCited
+        ? `<div class="court-also-cited">📎 <b>Also Cited:</b> ${escapeHtml(c.alsoCited.teamName)} — ${escapeHtml(c.alsoCited.chargeEmoji || "")} ${escapeHtml(c.alsoCited.chargeTitle || "")}</div>`
+        : "";
       openSheet(`
-        <div class="squad-header"><div style="font-size:22px">⚖️</div><div><h2>GW${c.gw} Tribunal</h2><p>${escapeHtml(c.defendant?.teamName || "")}</p></div></div>
-        <div class="court-defendant"><div class="cname">⚖️ ${escapeHtml(c.defendant?.teamName || "")}</div><div class="ccrime">${escapeHtml(c.defendant?.crime || "")}</div></div>
+        <div class="squad-header"><div style="font-size:22px">${escapeHtml(c.chargeEmoji || "⚖️")}</div><div><h2>GW${c.gw} Tribunal</h2><p>${escapeHtml(c.defendant?.teamName || "")}</p></div></div>
+        ${renderCourtHeaderAndExhibits(c)}
         <div class="court-section"><div class="ctitle">🔴 Prosecution</div><div class="ctext">${escapeHtml(c.prosecution || "")}</div></div>
         <div class="court-section"><div class="ctitle">🟢 Defence</div><div class="ctext">${escapeHtml(c.defence || "")}</div></div>
         ${renderCourtTally(c.votes)}
+        ${renderCourtOutcomeBox(c, c.votes)}
+        ${alsoHtml}
       `);
     });
   });
