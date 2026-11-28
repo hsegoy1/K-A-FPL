@@ -18,16 +18,9 @@ jobs:
           channelId: live
           projectId: office-fpl-league
 
-      # Hosting deploy above only pushes the website files — Firestore
-      # security rules need their own deploy step, or edits to
-      # firestore.rules would silently never take effect.
-      #
-      # This uses a dedicated community action (not raw firebase-tools) because
-      # firebase-tools itself has a known, currently-open bug where it silently
-      # fails to authenticate with GOOGLE_APPLICATION_CREDENTIALS in CI
-      # (see firebase/firebase-tools#10726) — this action handles that auth
-      # correctly instead.
-      - uses: w9jds/firebase-action@master
+      # Hosting deploy above only pushes website files — Firestore security
+      # rules need their own deploy step, pinned to a release tag instead of @master.
+      - uses: w9jds/firebase-action@v15.37.0
         with:
           args: deploy --only firestore:rules --project office-fpl-league
         env:
