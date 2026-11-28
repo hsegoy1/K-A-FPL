@@ -1343,53 +1343,103 @@ async function main() {
     evolutionMap,
   });
 
-  // 8. AI Content Generation (Autopsy, FPL Court, Press Conference, Micro Banter)
+  // 8. AI Content Generation (16-Charge FPL Court + Shared Storyline Dossier for Autopsy, Press Conf & Micro Banter)
   const gwSafelyDone = checkGwSafelyDoneForAI(currentGwFixtures, eventStatus);
   let autopsyDone = false;
   let fplCourtDone = false;
   let pressConfDone = false;
   let microBanterDone = false;
 
-  if (isFinal || gwSafelyDone || forceAutopsy) {
-    autopsyDone = await generateAutopsyIfNeeded(
-      gw,
-      {
-        gwWinnersNet,
-        gwLoser,
-        biggestBench,
-        mostHits,
-        mostCaptained,
-        avgNetPoints,
-      },
-      forceAutopsy
-    );
-  } else {
-    console.log(`Autopsy GW${gw}: waiting for matches + bonus to settle`);
-  }
+  // Fetch lightweight context once for Court & Dossier (managerClubs, past fplCourt docs, prizeConfig, ghostTeams)
+  const [clubsSnap, pastCourtSnap, prizeCfgSnap, ghostGwSnap] = await Promise.all([
+    db.collection("managerClubs").get().catch(() => ({ docs: [] })),
+    db.collection("fplCourt").get().catch(() => ({ docs: [] })),
+    db.doc("adminConfig/prize").get().catch(() => ({ exists: false })),
+    db.doc(`ghostTeams/gw${gw}`).get().catch(() => ({ exists: false })),
+  ]);
+  const managerClubsMap = {};
+  clubsSnap.docs.forEach((d) => {
+    managerClubsMap[d.id] = d.data().club;
+  });
+  const pastCourtByGw = {};
+  pastCourtSnap.docs.forEach((d) => {
+    const data = d.data();
+    if (data?.gw && data.gw < gw) pastCourtByGw[data.gw] = data;
+  });
+  const prizeCfg = prizeCfgSnap.exists ? prizeCfgSnap.data() : {};
+  const ghostGwData = ghostGwSnap.exists ? ghostGwSnap.data() : null;
+
+  // Scan all 16 charges across the league first so both Court & Autopsy can coordinate cleanly
+  const courtScan = scanFplCourtCrimes({
+    gw,
+    gwResults,
+    gwSquadsRollup,
+    gwSquadFullByEntry,
+    gwTransfersRollup,
+    managerHistoryMap,
+    managerClubsMap,
+    livePointsByElement,
+    liveStatsByElement,
+    currentGwFixtures,
+    players,
+    playersMeta,
+    teamsById,
+    ownershipCount,
+    avgNetPoints,
+    topNetScore,
+    ghostGwData,
+    pastCourtByGw,
+    dnaMap,
+    fplIQMap,
+  });
+
+  // Build one rich Weekly Storyline Dossier shared by Autopsy, Press Conference, and Micro Banter
+  const dossier = buildWeeklyStorylineDossier({
+    gw,
+    gwResults,
+    gwWinnersNet,
+    gwLoser,
+    biggestBench,
+    mostHits,
+    mostCaptained,
+    avgNetPoints,
+    topNetScore,
+    gwSquadsRollup,
+    gwSquadFullByEntry,
+    gwTransfersRollup,
+    managerHistoryMap,
+    livePointsByElement,
+    playersMeta,
+    dnaMap,
+    fplIQMap,
+    prizeCfg,
+    courtScan,
+  });
 
   fplCourtDone = await generateFplCourtIfNeeded(
     gw,
     currentGwFixtures,
-    gwResults,
-    gwSquadsRollup,
-    livePointsByElement,
-    avgNetPoints,
-    playersMeta,
+    courtScan,
+    dossier,
     forceFplCourt
   );
+
+  if (isFinal || gwSafelyDone || forceAutopsy) {
+    autopsyDone = await generateAutopsyIfNeeded(gw, dossier, forceAutopsy);
+  } else {
+    console.log(`Autopsy GW${gw}: waiting for matches + bonus to settle`);
+  }
+
   pressConfDone = await generatePressConferenceIfNeeded(
     gw,
     currentGwFixtures,
-    gwResults,
-    avgNetPoints,
+    dossier,
     forcePressConf
   );
   microBanterDone = await generateMicroBanterIfNeeded(
     gw,
     currentGwFixtures,
-    gwResults,
-    gwSquadsRollup,
-    livePointsByElement,
+    dossier,
     forceMicroBanter
   );
 
@@ -2925,50 +2975,1125 @@ function checkGwSafelyDoneForAI(fixtures, eventStatus) {
   return Date.now() >= lastKickoff + READY_BUFFER_MS;
 }
 
-// ---------- AI Narrative Features ----------
-async function generateAutopsyIfNeeded(gw, stats, forceRegen = false) {
+// ---------- AI Voice Guide, 16-Charge FPL Court Scanner & Weekly Storyline Dossier ----------
+const SAVAGE_VOICE_GUIDE = `STYLE & TONE RULES (CRITICAL):
+- Voice: Dry, deadpan, razor-sharp British football journalism meets ruthless office-chat banter.
+- Be subtly savage: mock ONLY bad FPL decisions, hubris, panic transfers, chip blunders, and embarrassing numbers. NEVER make personal, mean-spirited, or offensive attacks about a manager's real life or character.
+- Use clinical understatement, irony, and backhanded compliments — let the raw numbers do the damage rather than shouting.
+- HARD CLICHE BANLIST — NEVER use any of these phrases: "What a week", "rollercoaster", "buckle up", "absolute scenes", "spare a thought", "only time will tell", "in the world of FPL", "wild ride", "on the edge of our seats", "anything can happen", "fickle game".
+- Avoid exclamation-mark spam (max 1 exclamation mark in the entire response, ideally 0).
+- Ground EVERY claim strictly in the provided facts — never invent scores, players, transfers, or injuries.`;
+
+function scanFplCourtCrimes({
+  gw,
+  gwResults,
+  gwSquadsRollup,
+  gwSquadFullByEntry,
+  gwTransfersRollup,
+  managerHistoryMap,
+  managerClubsMap,
+  livePointsByElement,
+  liveStatsByElement,
+  currentGwFixtures,
+  players,
+  playersMeta,
+  teamsById,
+  ownershipCount,
+  avgNetPoints,
+  topNetScore,
+  ghostGwData,
+  pastCourtByGw,
+  dnaMap,
+  fplIQMap,
+}) {
+  if (!gwResults || gwResults.length === 0) return null;
+
+  const byNet = [...gwResults].sort((a, b) => b.gwNetPoints - a.gwNetPoints);
+  const gwRankByEntry = {};
+  byNet.forEach((r, i) => {
+    gwRankByEntry[r.entryId] = i + 1;
+  });
+
+  // Previous GW net rankings & overall #1
+  const prevGwScores = [];
+  let prevOverallLeader = null;
+  if (gw > 1) {
+    Object.values(managerHistoryMap).forEach((m) => {
+      const ph = m.fullHistory.find((h) => h.gw === gw - 1);
+      if (ph) prevGwScores.push({ entryId: m.entryId, net: ph.netPoints ?? ph.points, total: ph.totalPoints, leagueRank: ph.leagueRank });
+    });
+    prevGwScores.sort((a, b) => b.net - a.net);
+    const prevTopTotal = [...prevGwScores].sort((a, b) => b.total - a.total)[0];
+    prevOverallLeader = prevTopTotal?.entryId ?? null;
+  }
+  const prevGwTop3 = new Set(prevGwScores.slice(0, 3).map((x) => x.entryId));
+
+  // Template captain (most captained by element ID)
+  const capCounts = {};
+  Object.values(gwSquadsRollup).forEach((sq) => {
+    if (sq.captain) capCounts[sq.captain] = (capCounts[sq.captain] || 0) + 1;
+  });
+  const topCapEntry = Object.entries(capCounts).sort((a, b) => b[1] - a[1])[0];
+  const templateCapId = topCapEntry ? parseInt(topCapEntry[0], 10) : null;
+  const templateCapPts = templateCapId != null ? (livePointsByElement[templateCapId] || 0) : 0;
+
+  // Club goals conceded & finished status in this GW (for Triple-Up Demolition & Zombie Management)
+  const clubConceded = {};
+  const clubFinished = {};
+  const clubLost = {};
+  (currentGwFixtures || []).forEach((f) => {
+    if (!f.finished) return;
+    clubFinished[f.home] = true;
+    clubFinished[f.away] = true;
+    clubConceded[f.home] = (clubConceded[f.home] || 0) + (f.awayScore || 0);
+    clubConceded[f.away] = (clubConceded[f.away] || 0) + (f.homeScore || 0);
+    if ((f.homeScore || 0) < (f.awayScore || 0)) clubLost[f.home] = true;
+    if ((f.awayScore || 0) < (f.homeScore || 0)) clubLost[f.away] = true;
+  });
+
+  // Repeat-offender counts + last GW winning charge (for variety damping)
+  const priorIndictmentsByEntry = {};
+  Object.values(pastCourtByGw || {}).forEach((c) => {
+    const id = c?.defendant?.entryId;
+    if (id != null) priorIndictmentsByEntry[id] = (priorIndictmentsByEntry[id] || 0) + 1;
+  });
+  const lastGwChargeId = pastCourtByGw?.[gw - 1]?.chargeId || null;
+
+  const candidates = [];
+  const pushCrime = (r, chargeId, chargeEmoji, chargeTitle, rawSeverity, shortCrime, exhibits) => {
+    const damped = chargeId === lastGwChargeId ? rawSeverity * 0.75 : rawSeverity;
+    const prior = priorIndictmentsByEntry[r.entryId] || 0;
+    candidates.push({
+      entryId: r.entryId,
+      teamName: r.teamName,
+      managerName: r.managerName,
+      gwNetPoints: r.gwNetPoints,
+      gwGrossPoints: r.gwPoints,
+      chargeId,
+      chargeEmoji,
+      chargeTitle,
+      severity: Math.round(damped * 10) / 10,
+      crime: shortCrime,
+      exhibits: exhibits.filter(Boolean).slice(0, 3),
+      priorIndictments: prior,
+      dna: dnaMap?.[r.entryId]?.archetype || null,
+      iq: fplIQMap?.[r.entryId]?.iq ?? null,
+    });
+  };
+
+  const nManagers = gwResults.length;
+
+  for (const r of gwResults) {
+    const id = r.entryId;
+    const sq = gwSquadFullByEntry[id];
+    const sqRoll = gwSquadsRollup[id];
+    const mgrHist = managerHistoryMap[id]?.fullHistory || [];
+    const curH = mgrHist.find((h) => h.gw === gw) || {};
+    const prevH = mgrHist.find((h) => h.gw === gw - 1) || null;
+    const gwRank = gwRankByEntry[id] || nManagers;
+    const starting = sq?.starting || [];
+    const bench = sq?.bench || [];
+    const chip = sq?.chip || null;
+
+    // 1. Financial Self-Harm: hit literally cost them the ₹500 GW win
+    if (r.transferCost > 0 && r.gwPoints >= topNetScore && r.gwNetPoints < topNetScore) {
+      const margin = topNetScore - r.gwNetPoints;
+      pushCrime(
+        r,
+        "financial_self_harm",
+        "💸",
+        "Financial Self-Harm",
+        96 + r.transferCost,
+        `Took a -${r.transferCost} hit that literally cost them the ₹500 GW${gw} payout`,
+        [
+          `Scored ${r.gwPoints} gross points (enough to ${r.gwPoints > topNetScore ? "win outright" : "share the ₹500 pot"})`,
+          `Self-inflicted -${r.transferCost} hit dropped their net score to ${r.gwNetPoints}, missing cash by ${margin} pt${margin === 1 ? "" : "s"}`,
+          `Paid real transfer points to hand someone else ₹500`,
+        ]
+      );
+    }
+
+    // 2. Reckless Hit-and-Run
+    if (r.transferCost >= 8 && r.gwNetPoints < avgNetPoints) {
+      const deficit = Math.round((avgNetPoints - r.gwNetPoints) * 10) / 10;
+      pushCrime(
+        r,
+        "reckless_hit_and_run",
+        "🚗",
+        "Reckless Hit-and-Run",
+        55 + r.transferCost * 2 + deficit * 0.8,
+        `Burned -${r.transferCost} on transfers only to finish ${deficit} pts below league average`,
+        [
+          `Paid -${r.transferCost} across ${r.transfers} transfer${r.transfers === 1 ? "" : "s"}`,
+          `Finished with ${r.gwNetPoints} net pts (league average: ${Math.round(avgNetPoints)}, GW rank #${gwRank}/${nManagers})`,
+          curH.leagueRank && prevH?.leagueRank ? `League table move: #${prevH.leagueRank} → #${curH.leagueRank}` : null,
+        ]
+      );
+    }
+
+    // 3. First-Degree Transfer Malpractice (even on free transfer, non-WC/FH)
+    if (sq && chip !== "wildcard" && chip !== "freehit" && (sq.transfersIn || []).length > 0) {
+      let worstSwap = null;
+      sq.transfersIn.forEach((inT, i) => {
+        const outT = sq.transfersOut?.[i];
+        if (!outT) return;
+        const inPts = livePointsByElement[inT.element] || 0;
+        const outPts = livePointsByElement[outT.element] || 0;
+        const delta = inPts - outPts;
+        if (!worstSwap || delta < worstSwap.delta) {
+          worstSwap = {
+            inName: playersMeta[inT.element]?.n || "Unknown",
+            outName: playersMeta[outT.element]?.n || "Unknown",
+            inPts,
+            outPts,
+            delta,
+          };
+        }
+      });
+      if (worstSwap && worstSwap.delta <= -10) {
+        const hitStr = r.transferCost > 0 ? ` (and paid a -${r.transferCost} hit to do it)` : "";
+        pushCrime(
+          r,
+          "transfer_malpractice",
+          "🔪",
+          "First-Degree Transfer Malpractice",
+          54 + Math.abs(worstSwap.delta) * 2 + (r.transferCost > 0 ? 10 : 0),
+          `Sold ${worstSwap.outName} (${worstSwap.outPts} pts) for ${worstSwap.inName} (${worstSwap.inPts} pts) — a ${worstSwap.delta} pt swing`,
+          [
+            `Dropped ${worstSwap.outName} right before a ${worstSwap.outPts}-point haul`,
+            `Replacement ${worstSwap.inName} returned ${worstSwap.inPts} pt${worstSwap.inPts === 1 ? "" : "s"}${hitStr}`,
+            `Finished GW${gw} on ${r.gwNetPoints} net pts (rank #${gwRank}/${nManagers})`,
+          ]
+        );
+      }
+    }
+
+    // 4. War Chest Hoarding (£4.0m+ unspent in bank while finishing bottom 10)
+    if ((curH.bank || 0) >= 40 && gwRank > Math.max(5, nManagers - 10)) {
+      const bankM = (curH.bank / 10).toFixed(1);
+      pushCrime(
+        r,
+        "war_chest_hoarding",
+        "🏦",
+        "War Chest Hoarding",
+        46 + (curH.bank - 35) * 0.7 + Math.max(0, avgNetPoints - r.gwNetPoints) * 0.6,
+        `Hoarded £${bankM}m unused in the bank while finishing #${gwRank}/${nManagers} this GW`,
+        [
+          `Left £${bankM}m sitting idle in the bank instead of upgrading the XI`,
+          `Posted ${r.gwNetPoints} net pts (league average: ${Math.round(avgNetPoints)})`,
+          `GW${gw} rank: #${gwRank} out of ${nManagers}`,
+        ]
+      );
+    }
+
+    // 5. Compulsive Tinkering (hits in 2+ consecutive GWs while underperforming)
+    if (gw >= 2 && r.transferCost > 0 && (prevH?.transferCost || 0) > 0 && r.gwNetPoints < avgNetPoints) {
+      let streak = 0;
+      let streakCost = 0;
+      for (let g = gw; g >= 1; g--) {
+        const hh = mgrHist.find((x) => x.gw === g);
+        if (hh && (hh.transferCost || 0) > 0) {
+          streak++;
+          streakCost += hh.transferCost;
+        } else break;
+      }
+      if (streak >= 2) {
+        pushCrime(
+          r,
+          "compulsive_tinkering",
+          "🔄",
+          "Compulsive Tinkering",
+          50 + streak * 8 + streakCost * 1.2,
+          `Took hits in ${streak} straight gameweeks (-${streakCost} pts burned) and still finished below average`,
+          [
+            `Hit streak: ${streak} consecutive GWs with minus points (-${streakCost} total)`,
+            `GW${gw} score: ${r.gwNetPoints} net pts vs ${Math.round(avgNetPoints)} league average`,
+            `Total hits burned all season: -${mgrHist.reduce((s, h) => s + (h.transferCost || 0), 0)} pts`,
+          ]
+        );
+      }
+    }
+
+    // 6. Armband Negligence
+    if (starting.length > 0) {
+      const capPick = starting.find((p) => p.isCaptain) || starting[0];
+      const capPts = capPick?.pts ?? 0;
+      const capName = playersMeta[capPick?.element]?.n || "Captain";
+      const bestStarter = starting.reduce((b, p) => (!b || (p.pts ?? 0) > (b.pts ?? 0) ? p : b), null);
+      const bestName = playersMeta[bestStarter?.element]?.n || "Starter";
+      const capGap = (bestStarter?.pts ?? 0) - capPts;
+
+      if (capPts <= 2 && capGap >= 12) {
+        const mult = Math.max(1, (capPick?.multiplier || 2) - 1);
+        pushCrime(
+          r,
+          "armband_negligence",
+          "🪖",
+          "Armband Negligence",
+          52 + capGap * 1.8 * mult,
+          `Captained ${capName} (${capPts} pts) while ${bestName} sat in the same XI with ${bestStarter.pts} pts`,
+          [
+            `Captain ${capName} delivered ${capPts} raw pt${capPts === 1 ? "" : "s"}`,
+            `Own starter ${bestName} hauled ${bestStarter.pts} pts — leaving ${capGap * mult} armband pts on the table`,
+            `Net score: ${r.gwNetPoints} pts (league average: ${Math.round(avgNetPoints)})`,
+          ]
+        );
+      } else if (templateCapId != null && capPick?.element !== templateCapId && capPts <= 3 && templateCapPts >= 11) {
+        const tplName = playersMeta[templateCapId]?.n || "Template Captain";
+        pushCrime(
+          r,
+          "armband_negligence",
+          "🪖",
+          "Contrarian Armband Hubris",
+          48 + (templateCapPts - capPts) * 1.8,
+          `Tried to outsmart the room by captaining ${capName} (${capPts}) while ${tplName} hauled ${templateCapPts}`,
+          [
+            `Ignored ${tplName} (${templateCapPts} pts, captained by ${topCapEntry[1]} managers)`,
+            `Handed the armband to ${capName} for a heroic ${capPts} raw pts`,
+            `Finished GW${gw} on ${r.gwNetPoints} net pts (rank #${gwRank}/${nManagers})`,
+          ]
+        );
+      }
+    }
+
+    // 7. Bench Imprisonment (true formation-legal optimal bench gain >= 10, skips Bench Boost)
+    if (sq && chip !== "bboost") {
+      const optGain = computeOptimalBenchGain(starting, bench, players, (p) => p.pts ?? 0, chip);
+      if (optGain >= 10) {
+        const bestBench = [...bench].sort((a, b) => (b.pts ?? 0) - (a.pts ?? 0))[0];
+        const bbName = playersMeta[bestBench?.element]?.n || "Bench player";
+        pushCrime(
+          r,
+          "bench_imprisonment",
+          "🪑",
+          "Bench Imprisonment",
+          48 + optGain * 2.1,
+          `Left ${optGain} formation-legal points rotting on the bench (led by ${bbName}'s ${bestBench?.pts ?? 0} pts)`,
+          [
+            `Optimal XI would have added +${optGain} net points without breaking FPL formation rules`,
+            `Star inmate: ${bbName} scored ${bestBench?.pts ?? 0} pts watching from the bench`,
+            `Actual score: ${r.gwNetPoints} net pts (could have been ${r.gwNetPoints + optGain})`,
+          ]
+        );
+      }
+    }
+
+    // 8. Bench-Order Malpractice (auto-sub brought in <=2 pts while Bench #2/#3 had 8+)
+    if (sq && chip !== "bboost" && bench.length >= 2) {
+      const subbedIn = starting.find((p) => p.autoSubIn && (p.pts ?? 0) <= 2);
+      const strandedBig = bench.find((p) => !p.autoSubOut && (p.pts ?? 0) >= 8);
+      if (subbedIn && strandedBig) {
+        const inN = playersMeta[subbedIn.element]?.n || "Sub";
+        const strN = playersMeta[strandedBig.element]?.n || "Bench";
+        pushCrime(
+          r,
+          "bench_order_malpractice",
+          "📋",
+          "Bench-Order Malpractice",
+          54 + ((strandedBig.pts ?? 0) - (subbedIn.pts ?? 0)) * 2.2,
+          `Ordered ${inN} (${subbedIn.pts} pts) ahead of ${strN} (${strandedBig.pts} pts) on the bench`,
+          [
+            `Auto-sub pulled in ${inN} for ${subbedIn.pts} pt${subbedIn.pts === 1 ? "" : "s"}`,
+            `${strN} sat right behind on the bench with ${strandedBig.pts} pts`,
+            `Wrong bench order cost ${(strandedBig.pts ?? 0) - (subbedIn.pts ?? 0)} free points`,
+          ]
+        );
+      }
+    }
+
+    // 9. Goalkeeper Roulette Failure (benched GKP outscored starting GKP by 7+ pts)
+    if (sq && chip !== "bboost") {
+      const startGk = starting.find((p) => players.get(p.element)?.element_type === 1);
+      const benchGk = bench.find((p) => players.get(p.element)?.element_type === 1);
+      if (startGk && benchGk && (benchGk.pts ?? 0) - (startGk.pts ?? 0) >= 7) {
+        const diff = (benchGk.pts ?? 0) - (startGk.pts ?? 0);
+        pushCrime(
+          r,
+          "goalkeeper_roulette",
+          "🧤",
+          "Goalkeeper Roulette Failure",
+          50 + diff * 2.5,
+          `Started ${playersMeta[startGk.element]?.n} (${startGk.pts}) over benched ${playersMeta[benchGk.element]?.n} (${benchGk.pts})`,
+          [
+            `Starting keeper ${playersMeta[startGk.element]?.n}: ${startGk.pts} pts`,
+            `Benched keeper ${playersMeta[benchGk.element]?.n}: ${benchGk.pts} pts (+${diff} swing)`,
+            `Finished GW${gw} on ${r.gwNetPoints} net pts`,
+          ]
+        );
+      }
+    }
+
+    // 10. Zombie Management (2+ zero-min finished starters + 0 transfers for 2+ straight GWs)
+    if (gw >= 2 && r.transfers === 0 && (prevH?.transfers ?? 1) === 0 && starting.length > 0) {
+      const deadStarters = starting.filter((p) => {
+        const teamCode = playersMeta[p.element]?.team;
+        return clubFinished[teamCode] && (liveStatsByElement[p.element]?.minutes ?? 0) === 0;
+      });
+      if (deadStarters.length >= 2) {
+        const names = deadStarters.slice(0, 3).map((p) => playersMeta[p.element]?.n || "Unknown").join(", ");
+        pushCrime(
+          r,
+          "zombie_management",
+          "🚑",
+          "Zombie Management",
+          52 + deadStarters.length * 10,
+          `Fielded ${deadStarters.length} non-playing starters (${names}) while making 0 transfers for 2+ straight weeks`,
+          [
+            `Zero transfers made in GW${gw - 1} and GW${gw}`,
+            `${deadStarters.length} starters logged 0 minutes: ${names}`,
+            `Net score: ${r.gwNetPoints} pts (league average: ${Math.round(avgNetPoints)})`,
+          ]
+        );
+      }
+    }
+
+    // 11. Chip Arson
+    if (chip && sq) {
+      if (chip === "3xc") {
+        const capPick = starting.find((p) => p.isCaptain) || starting[0];
+        const rawPts = capPick?.pts ?? 0;
+        if (rawPts <= 3) {
+          pushCrime(
+            r,
+            "chip_arson",
+            "🔥",
+            "Chip Arson (Triple Captain)",
+            78 + (4 - rawPts) * 6,
+            `Burned Triple Captain on ${playersMeta[capPick?.element]?.n || "Captain"} for ${rawPts} raw pts (${rawPts * 3} total)`,
+            [
+              `Activated Triple Captain on ${playersMeta[capPick?.element]?.n || "Captain"}`,
+              `Return: ${rawPts} raw pts — the chip itself added a grand total of +${rawPts} extra pts`,
+              `Finished GW${gw} on ${r.gwNetPoints} net pts`,
+            ]
+          );
+        }
+      } else if (chip === "bboost") {
+        const bbSum = bench.reduce((s, p) => s + (p.pts ?? 0), 0);
+        if (bbSum <= 5) {
+          pushCrime(
+            r,
+            "chip_arson",
+            "🔥",
+            "Chip Arson (Bench Boost)",
+            76 + (6 - bbSum) * 4,
+            `Popped Bench Boost for a combined ${bbSum} points across all 4 bench players`,
+            [
+              `Activated Bench Boost in GW${gw}`,
+              `All 4 bench players combined for ${bbSum} pts total`,
+              `Finished GW${gw} on ${r.gwNetPoints} net pts (avg: ${Math.round(avgNetPoints)})`,
+            ]
+          );
+        }
+      } else if ((chip === "wildcard" || chip === "freehit") && r.gwNetPoints <= avgNetPoints - 8) {
+        const deficit = Math.round((avgNetPoints - r.gwNetPoints) * 10) / 10;
+        const label = chip === "wildcard" ? "Wildcard" : "Free Hit";
+        pushCrime(
+          r,
+          "chip_arson",
+          "🔥",
+          `Chip Arson (${label})`,
+          68 + deficit * 1.6,
+          `Hand-picked a brand new ${label} squad only to finish ${deficit} pts below the league average`,
+          [
+            `Played ${label} with complete freedom over all 15 slots`,
+            `Scored ${r.gwNetPoints} net pts vs ${Math.round(avgNetPoints)} league average (GW rank #${gwRank}/${nManagers})`,
+            `Outscored by managers who didn't even make a transfer`,
+          ]
+        );
+      }
+    }
+
+    // 12. Triple-Up Demolition (3 starters from same club that conceded 3+ goals & returned < 6 combined pts)
+    if (starting.length > 0) {
+      const byClub = {};
+      starting.forEach((p) => {
+        const c = playersMeta[p.element]?.team;
+        if (c) (byClub[c] = byClub[c] || []).push(p);
+      });
+      for (const [clubCode, list] of Object.entries(byClub)) {
+        const combinedPts = list.reduce((s, p) => s + (p.pts ?? 0), 0);
+        if (list.length >= 3 && (clubConceded[clubCode] || 0) >= 3 && combinedPts < 6) {
+          const names = list.map((p) => `${playersMeta[p.element]?.n} (${p.pts})`).join(", ");
+          pushCrime(
+            r,
+            "triple_up_demolition",
+            "💥",
+            "Triple-Up Demolition",
+            58 + (6 - combinedPts) * 4 + (clubConceded[clubCode] || 0) * 2,
+            `Tripled up on ${clubCode} (${clubConceded[clubCode]} conceded) for ${combinedPts} combined pts`,
+            [
+              `Started 3 ${clubCode} players: ${names}`,
+              `${clubCode} shipped ${clubConceded[clubCode]} goals in GW${gw}`,
+              `Total return across 3 starting spots: ${combinedPts} raw pts`,
+            ]
+          );
+          break;
+        }
+      }
+    }
+
+    // 13. Blind Club Loyalty / Homering (using managerClubs)
+    const favClub = managerClubsMap[String(id)];
+    if (favClub && starting.length > 0) {
+      const favStarters = starting.filter((p) => playersMeta[p.element]?.team === favClub);
+      const capPick = starting.find((p) => p.isCaptain);
+      const capIsFav = capPick && playersMeta[capPick.element]?.team === favClub;
+      if (capIsFav && (capPick.pts ?? 0) <= 3 && r.gwNetPoints < avgNetPoints) {
+        pushCrime(
+          r,
+          "blind_club_loyalty",
+          "❤️",
+          "Blind Club Loyalty (Homering)",
+          56 + (avgNetPoints - r.gwNetPoints) * 1.1,
+          `Let heart overrule head — captained ${playersMeta[capPick.element]?.n} from their own beloved ${favClub} for ${capPick.pts} pts`,
+          [
+            `Favourite club on profile: ${favClub}`,
+            `Captained ${favClub}'s ${playersMeta[capPick.element]?.n} for ${capPick.pts} raw pts`,
+            `Finished on ${r.gwNetPoints} net pts (below ${Math.round(avgNetPoints)} league avg)`,
+          ]
+        );
+      } else if (favStarters.length >= 2 && clubLost[favClub]) {
+        const avgFav = favStarters.reduce((s, p) => s + (p.pts ?? 0), 0) / favStarters.length;
+        if (avgFav <= 2.5 && r.gwNetPoints < avgNetPoints) {
+          const names = favStarters.map((p) => `${playersMeta[p.element]?.n} (${p.pts})`).join(", ");
+          pushCrime(
+            r,
+            "blind_club_loyalty",
+            "❤️",
+            "Blind Club Loyalty (Homering)",
+            50 + favStarters.length * 6 + (avgNetPoints - r.gwNetPoints) * 0.7,
+            `Stacked ${favStarters.length} ${favClub} players out of pure fandom as ${favClub} lost`,
+            [
+              `Favourite club on profile: ${favClub}`,
+              `Started ${names} — averaging ${avgFav.toFixed(1)} pts each`,
+              `Finished GW${gw} on ${r.gwNetPoints} net pts`,
+            ]
+          );
+        }
+      }
+    }
+
+    // 14. Harbouring a Fugitive (started or captained a negative-point player)
+    if (starting.length > 0) {
+      const fugitive = [...starting].sort((a, b) => (a.pts ?? 0) - (b.pts ?? 0))[0];
+      if (fugitive && (fugitive.pts ?? 0) < 0) {
+        const fName = playersMeta[fugitive.element]?.n || "Player";
+        const fStats = liveStatsByElement[fugitive.element] || {};
+        const reasons = [
+          fStats.redCards ? "red card" : null,
+          fStats.ownGoals ? "own goal" : null,
+          fStats.penMissed ? "missed penalty" : null,
+          fStats.goalsConceded >= 4 ? `${fStats.goalsConceded} goals conceded` : null,
+        ].filter(Boolean);
+        const mult = fugitive.isCaptain ? (fugitive.multiplier || 2) : 1;
+        pushCrime(
+          r,
+          "harbouring_fugitive",
+          "🟥",
+          "Harbouring a Fugitive",
+          54 + Math.abs(fugitive.pts * mult) * 9 + (fugitive.isCaptain ? 20 : 0),
+          `${fugitive.isCaptain ? "Captained" : "Started"} ${fName} for ${fugitive.pts * mult} points${reasons.length ? ` (${reasons.join(", ")})` : ""}`,
+          [
+            `${fName} actively subtracted ${Math.abs(fugitive.pts * mult)} pts from their score${reasons.length ? ` via ${reasons.join(" + ")}` : ""}`,
+            fugitive.isCaptain ? `Handed the armband to a negative scorer (${mult}x damage)` : `Started ahead of bench options who stayed positive`,
+            `Finished GW${gw} on ${r.gwNetPoints} net pts`,
+          ]
+        );
+      }
+    }
+
+    // 15. Public Bottling / Winner's Hangover
+    if (prevH?.leagueRank != null && curH.leagueRank != null) {
+      const rankDrop = curH.leagueRank - prevH.leagueRank;
+      const lostFirst = prevOverallLeader === id && curH.leagueRank > 1;
+      const hangover = prevGwTop3.has(id) && gwRank > Math.max(5, nManagers - 5);
+      if (lostFirst) {
+        pushCrime(
+          r,
+          "public_bottling",
+          "📉",
+          "Surrendering the Throne",
+          66 + rankDrop * 4,
+          `Bottled #1 overall with a ${r.gwNetPoints}-point showing (dropped to #${curH.leagueRank})`,
+          [
+            `Entered GW${gw} sitting #1 overall`,
+            `Scored ${r.gwNetPoints} net pts (league average: ${Math.round(avgNetPoints)})`,
+            `Slipped from #1 to #${curH.leagueRank} in the standings`,
+          ]
+        );
+      } else if (hangover) {
+        pushCrime(
+          r,
+          "public_bottling",
+          "📉",
+          "Winner's Hangover",
+          60 + (avgNetPoints - r.gwNetPoints),
+          `Went from GW${gw - 1} Top 3 (${prevH.netPoints ?? prevH.points} pts) straight to #${gwRank}/${nManagers} (${r.gwNetPoints} pts)`,
+          [
+            `GW${gw - 1}: Top-3 league score (${prevH.netPoints ?? prevH.points} net pts)`,
+            `GW${gw}: Crashed to #${gwRank}/${nManagers} with ${r.gwNetPoints} net pts`,
+            `Table shift: #${prevH.leagueRank} → #${curH.leagueRank}`,
+          ]
+        );
+      } else if (rankDrop >= 5) {
+        pushCrime(
+          r,
+          "public_bottling",
+          "📉",
+          "Public Freefall",
+          50 + rankDrop * 4,
+          `Plummeted ${rankDrop} table places in a single gameweek (#${prevH.leagueRank} → #${curH.leagueRank})`,
+          [
+            `Dropped from #${prevH.leagueRank} to #${curH.leagueRank} (-${rankDrop} places)`,
+            `GW${gw} score: ${r.gwNetPoints} net pts (avg: ${Math.round(avgNetPoints)})`,
+            r.transferCost > 0 ? `Paid a -${r.transferCost} hit on top of the collapse` : `GW${gw} rank: #${gwRank}/${nManagers}`,
+          ]
+        );
+      }
+    }
+
+    // 16. Humiliation by Machine (Madman Bot) OR Plagiarism Backfire
+    const madmanPts = ghostGwData?.madman?.points ?? null;
+    if (madmanPts != null && r.gwNetPoints < madmanPts && r.gwNetPoints < avgNetPoints - 5) {
+      pushCrime(
+        r,
+        "machine_humiliation",
+        "🤖",
+        "Humiliation by the Madman Bot",
+        48 + (madmanPts - r.gwNetPoints) * 1.5,
+        `Outscored by the blind Madman bot (${madmanPts} pts) using the league's least-owned XI`,
+        [
+          `Madman bot (literally picks the least-owned players in the league): ${madmanPts} pts`,
+          `${r.teamName} (an actual human): ${r.gwNetPoints} net pts`,
+          `Finished #${gwRank}/${nManagers} in GW${gw}`,
+        ]
+      );
+    } else if (sqRoll?.starting?.length === 11) {
+      const mySet = new Set(sqRoll.starting);
+      for (const other of gwResults) {
+        if (other.entryId === id || other.gwNetPoints - r.gwNetPoints < 15) continue;
+        const oRoll = gwSquadsRollup[other.entryId];
+        if (!oRoll?.starting) continue;
+        const shared = oRoll.starting.filter((el) => mySet.has(el)).length;
+        if (shared >= 9) {
+          const gap = other.gwNetPoints - r.gwNetPoints;
+          pushCrime(
+            r,
+            "plagiarism_backfire",
+            "👯",
+            "Failed Plagiarism",
+            52 + gap * 1.3,
+            `Copied ${shared}/11 starters from ${other.teamName} and still lost to them by ${gap} pts`,
+            [
+              `Shared ${shared} of 11 starters with ${other.teamName}`,
+              `${other.teamName} scored ${other.gwNetPoints} net pts vs ${r.teamName}'s ${r.gwNetPoints} net pts`,
+              `Lost a ${gap}-point swing purely on captaincy, hits, or the last ${11 - shared} slots`,
+            ]
+          );
+          break;
+        }
+      }
+    }
+  }
+
+  // Fallback if an ultra-early matchday had no major triggers yet
+  if (candidates.length === 0) {
+    const lowest = byNet[byNet.length - 1];
+    if (!lowest) return null;
+    pushCrime(
+      lowest,
+      "weekly_disaster",
+      "💀",
+      "Matchday Malpractice",
+      30,
+      `Anchored the bottom of GW${gw} with ${lowest.gwNetPoints} net points`,
+      [
+        `Scored ${lowest.gwNetPoints} net pts vs ${Math.round(avgNetPoints)} league average`,
+        lowest.benchPoints > 0 ? `Left ${lowest.benchPoints} pts on the bench` : `No bench rescue available`,
+      ]
+    );
+  }
+
+  candidates.sort((a, b) => b.severity - a.severity);
+  const primary = candidates[0];
+  const runnerUp = candidates.find((c) => c.entryId !== primary.entryId) || null;
+  return { primary, runnerUp };
+}
+
+function buildWeeklyStorylineDossier({
+  gw,
+  gwResults,
+  gwWinnersNet,
+  gwLoser,
+  biggestBench,
+  mostHits,
+  mostCaptained,
+  avgNetPoints,
+  topNetScore,
+  gwSquadsRollup,
+  gwSquadFullByEntry,
+  gwTransfersRollup,
+  managerHistoryMap,
+  livePointsByElement,
+  playersMeta,
+  dnaMap,
+  fplIQMap,
+  prizeCfg,
+  courtScan,
+}) {
+  const byNet = [...gwResults].sort((a, b) => b.gwNetPoints - a.gwNetPoints);
+  const overallNow = Object.values(managerHistoryMap)
+    .map((m) => ({
+      ...m,
+      curH: m.fullHistory.find((h) => h.gw === gw) || null,
+      prevH: m.fullHistory.find((h) => h.gw === gw - 1) || null,
+    }))
+    .filter((m) => m.curH)
+    .sort((a, b) => (a.curH.leagueRank || 999) - (b.curH.leagueRank || 999));
+
+  const leaderNow = overallNow[0] || null;
+  const secondNow = overallNow[1] || null;
+  const deadLastNow = overallNow[overallNow.length - 1] || null;
+  const midTargetRank = prizeCfg?.midTableRank || 17;
+  const midSquatter = overallNow[midTargetRank - 1] || null;
+
+  // 1. Money Drama
+  const perMwPrize = prizeCfg?.perMW || 500;
+  const cashHeartbreak = byNet.find((r) => r.gwNetPoints < topNetScore && topNetScore - r.gwNetPoints <= 3) || null;
+  const hitCostCash =
+    gwResults.find((r) => r.transferCost > 0 && r.gwPoints >= topNetScore && r.gwNetPoints < topNetScore) || null;
+
+  // 2. Continuity from Last Week
+  let prevLeader = null;
+  let prevGwWinner = null;
+  let prevGwLoser = null;
+  let throneChanged = false;
+  let heroToZero = null;
+  if (gw > 1) {
+    const withPrev = overallNow.filter((m) => m.prevH);
+    prevLeader = [...withPrev].sort((a, b) => (a.prevH.leagueRank || 999) - (b.prevH.leagueRank || 999))[0] || null;
+    throneChanged = !!(prevLeader && leaderNow && prevLeader.entryId !== leaderNow.entryId);
+    const byPrevNet = [...withPrev].sort((a, b) => (b.prevH.netPoints ?? b.prevH.points) - (a.prevH.netPoints ?? a.prevH.points));
+    prevGwWinner = byPrevNet[0] || null;
+    prevGwLoser = byPrevNet[byPrevNet.length - 1] || null;
+    if (prevGwWinner) {
+      const curRank = byNet.findIndex((r) => r.entryId === prevGwWinner.entryId) + 1;
+      if (curRank > Math.max(5, byNet.length - 8)) {
+        heroToZero = {
+          teamName: prevGwWinner.entry_name,
+          prevPts: prevGwWinner.prevH.netPoints ?? prevGwWinner.prevH.points,
+          curPts: prevGwWinner.curH.netPoints ?? prevGwWinner.curH.points,
+          curGwRank: curRank,
+        };
+      }
+    }
+  }
+
+  // 3. Overthinker vs Do-Nothing Contrast
+  const zeroTransferTop = byNet.find((r) => r.transfers === 0) || null;
+  const hitTakerWorst = [...byNet].reverse().find((r) => r.transferCost > 0) || null;
+  const overthinkerContrast =
+    zeroTransferTop && hitTakerWorst && zeroTransferTop.gwNetPoints - hitTakerWorst.gwNetPoints >= 10
+      ? `${zeroTransferTop.teamName} made 0 transfers and scored ${zeroTransferTop.gwNetPoints} net pts, outscoring ${hitTakerWorst.teamName} (who paid -${hitTakerWorst.transferCost} to finish on ${hitTakerWorst.gwNetPoints}) by ${zeroTransferTop.gwNetPoints - hitTakerWorst.gwNetPoints} pts`
+      : null;
+
+  // 4. Reputation Irony (DNA & FPL IQ)
+  const ironyLines = [];
+  const bottom8Ids = new Set(byNet.slice(-8).map((r) => r.entryId));
+  const top3Ids = new Set(byNet.slice(0, 3).map((r) => r.entryId));
+  for (const r of byNet) {
+    const iq = fplIQMap?.[r.entryId];
+    const dna = dnaMap?.[r.entryId];
+    if (bottom8Ids.has(r.entryId) && iq && iq.iq >= 72) {
+      ironyLines.push(`${r.teamName} (FPL IQ ${iq.iq} "${iq.label}"${dna ? `, ${dna.archetype}` : ""}) posted a humbling ${r.gwNetPoints} net pts`);
+      break;
+    }
+  }
+  for (const r of byNet) {
+    const iq = fplIQMap?.[r.entryId];
+    const dna = dnaMap?.[r.entryId];
+    if (top3Ids.has(r.entryId) && iq && iq.iq <= 48) {
+      ironyLines.push(`${r.teamName} (FPL IQ ${iq.iq}${dna ? `, ${dna.archetype}` : ""}) defied all logic to finish Top 3 with ${r.gwNetPoints} net pts`);
+      break;
+    }
+  }
+
+  // 5. Streaks & Slumps (3+ GWs above/below avg)
+  const gwAvgByG = {};
+  for (let g = Math.max(1, gw - 4); g <= gw; g++) {
+    const scores = Object.values(managerHistoryMap)
+      .map((m) => m.fullHistory.find((h) => h.gw === g))
+      .filter(Boolean)
+      .map((h) => h.netPoints ?? h.points);
+    if (scores.length) gwAvgByG[g] = scores.reduce((s, v) => s + v, 0) / scores.length;
+  }
+  let bestHeater = null;
+  let worstSlump = null;
+  if (gw >= 3) {
+    for (const m of overallNow) {
+      let hot = 0, cold = 0;
+      for (let g = gw; g >= Math.max(1, gw - 4); g--) {
+        const hh = m.fullHistory.find((x) => x.gw === g);
+        if (!hh || gwAvgByG[g] == null) break;
+        const net = hh.netPoints ?? hh.points;
+        if (net >= gwAvgByG[g] + 2 && cold === 0) hot++;
+        else if (net <= gwAvgByG[g] - 2 && hot === 0) cold++;
+        else break;
+      }
+      if (hot >= 3 && (!bestHeater || hot > bestHeater.len)) bestHeater = { teamName: m.entry_name, len: hot };
+      if (cold >= 3 && (!worstSlump || cold > worstSlump.len)) worstSlump = { teamName: m.entry_name, len: cold };
+    }
+  }
+
+  // 6. Table Movers
+  const movers = overallNow
+    .filter((m) => m.prevH?.leagueRank != null && m.curH?.leagueRank != null)
+    .map((m) => ({ teamName: m.entry_name, from: m.prevH.leagueRank, to: m.curH.leagueRank, delta: m.prevH.leagueRank - m.curH.leagueRank }));
+  const biggestClimber = [...movers].sort((a, b) => b.delta - a.delta)[0] || null;
+  const biggestDropper = [...movers].sort((a, b) => a.delta - b.delta)[0] || null;
+
+  // 7. Chips Played This GW
+  const chipsThisGw = gwResults
+    .filter((r) => r.chip)
+    .map((r) => ({
+      teamName: r.teamName,
+      chip: r.chip,
+      net: r.gwNetPoints,
+      vsAvg: Math.round((r.gwNetPoints - avgNetPoints) * 10) / 10,
+    }));
+  const worstChip = [...chipsThisGw].sort((a, b) => a.vsAvg - b.vsAvg)[0] || null;
+
+  // 8. Captaincy Divide & Negative-Point Villains
+  const capElCounts = {};
+  Object.values(gwSquadsRollup).forEach((sq) => {
+    if (sq.captain) capElCounts[sq.captain] = (capElCounts[sq.captain] || 0) + 1;
+  });
+  const topCap = Object.entries(capElCounts).sort((a, b) => b[1] - a[1])[0];
+  const tplCapInfo = topCap
+    ? { name: playersMeta[topCap[0]]?.n || "Unknown", count: topCap[1], pts: livePointsByElement[topCap[0]] || 0 }
+    : null;
+
+  let bestContrarianCap = null;
+  Object.entries(gwSquadsRollup).forEach(([entryId, sq]) => {
+    if (!sq.captain || (topCap && String(sq.captain) === String(topCap[0]))) return;
+    const pts = livePointsByElement[sq.captain] || 0;
+    const count = capElCounts[sq.captain] || 0;
+    if (count <= 3 && pts >= 10 && (!bestContrarianCap || pts > bestContrarianCap.pts)) {
+      bestContrarianCap = { teamName: sq.teamName, player: playersMeta[sq.captain]?.n || "?", pts, count };
+    }
+  });
+
+  // 9. Lead Angle Selector (so Autopsy never repeats the same opening beat!)
+  let leadAngle = "runaway_clinic";
+  if (hitCostCash) leadAngle = "cash_robbery";
+  else if (throneChanged) leadAngle = "throne_change";
+  else if (gwWinnersNet.length > 1) leadAngle = "tight_split";
+  else if (heroToZero) leadAngle = "hero_to_zero";
+  else if (worstChip && worstChip.vsAvg <= -8) leadAngle = "chip_graveyard";
+  else if (avgNetPoints < 40) leadAngle = "bloodbath";
+  else if (overthinkerContrast) leadAngle = "overthinker_humiliation";
+
+  // Helper to build a rich personal brief for Winner & Loser (for Press Conference)
+  const personalReceipt = (r) => {
+    if (!r) return null;
+    const m = managerHistoryMap[r.entryId];
+    const sq = gwSquadFullByEntry[r.entryId];
+    const curH = m?.fullHistory?.find((h) => h.gw === gw);
+    const prevH = m?.fullHistory?.find((h) => h.gw === gw - 1);
+    const capName = sq?.captain ? playersMeta[sq.captain]?.n : r.captainName;
+    const capPts = sq?.captain ? (livePointsByElement[sq.captain] || 0) : null;
+    return {
+      entryId: r.entryId,
+      teamName: r.teamName,
+      managerName: r.managerName,
+      points: r.gwNetPoints,
+      grossPoints: r.gwPoints,
+      transfers: r.transfers,
+      transferCost: r.transferCost,
+      benchPoints: r.benchPoints,
+      chip: r.chip,
+      captain: capName ? `${capName} (${capPts} raw pts)` : null,
+      rankMove: prevH?.leagueRank && curH?.leagueRank ? `#${prevH.leagueRank} → #${curH.leagueRank}` : curH?.leagueRank ? `#${curH.leagueRank}` : null,
+      prevGwPts: prevH ? (prevH.netPoints ?? prevH.points) : null,
+      dna: dnaMap?.[r.entryId]?.archetype || null,
+      iq: fplIQMap?.[r.entryId]?.iq ?? null,
+    };
+  };
+
+  // Assemble the crisp bullet dossier for Autopsy & Micro Banter
+  const winnerText =
+    gwWinnersNet.length > 1
+      ? `Tied GW${gw} winners (${topNetScore} net pts, splitting ₹${perMwPrize} into ₹${Math.round(perMwPrize / gwWinnersNet.length)} each): ${gwWinnersNet.map((w) => w.teamName).join(" & ")}`
+      : gwWinnersNet[0]
+      ? `GW${gw} winner: ${gwWinnersNet[0].teamName} (${gwWinnersNet[0].managerName}) with ${topNetScore} net pts (pockets ₹${perMwPrize})`
+      : null;
+
+  const dossierBullets = [
+    winnerText,
+    cashHeartbreak ? `Cash heartbreak: ${cashHeartbreak.teamName} finished on ${cashHeartbreak.gwNetPoints} net pts, missing ₹${perMwPrize} by ${topNetScore - cashHeartbreak.gwNetPoints} pt${topNetScore - cashHeartbreak.gwNetPoints === 1 ? "" : "s"}` : null,
+    hitCostCash ? `Cash self-sabotage: ${hitCostCash.teamName} scored ${hitCostCash.gwPoints} gross pts but took a -${hitCostCash.transferCost} hit that knocked them out of the ₹${perMwPrize} win` : null,
+    gwLoser ? `Bottom of GW${gw}: ${gwLoser.teamName} (${gwLoser.managerName}) with ${gwLoser.gwNetPoints} net pts (league average: ${Math.round(avgNetPoints * 10) / 10})` : null,
+    leaderNow && secondNow
+      ? `Overall title race: ${leaderNow.entry_name} leads #2 ${secondNow.entry_name} by ${leaderNow.curH.totalPoints - secondNow.curH.totalPoints} pts${throneChanged ? ` (stole #1 from ${prevLeader.entry_name} this week!)` : ""}`
+      : null,
+    heroToZero ? `Winner's hangover: last week's GW${gw - 1} star ${heroToZero.teamName} (${heroToZero.prevPts} pts) crashed to ${heroToZero.curPts} pts (#${heroToZero.curGwRank} this week)` : null,
+    overthinkerContrast ? `Overthinker vs Do-Nothing: ${overthinkerContrast}` : null,
+    ...ironyLines.map((x) => `Reputation irony: ${x}`),
+    biggestClimber && biggestClimber.delta >= 3 ? `Biggest climb: ${biggestClimber.teamName} jumped #${biggestClimber.from} → #${biggestClimber.to} (+${biggestClimber.delta})` : null,
+    biggestDropper && biggestDropper.delta <= -3 ? `Nastiest drop: ${biggestDropper.teamName} fell #${biggestDropper.from} → #${biggestDropper.to} (${biggestDropper.delta})` : null,
+    bestHeater ? `Hot streak: ${bestHeater.teamName} has beaten league average ${bestHeater.len} GWs in a row` : null,
+    worstSlump ? `Cold slump: ${worstSlump.teamName} has finished below league average ${worstSlump.len} GWs running` : null,
+    chipsThisGw.length ? `Chips played: ${chipsThisGw.map((c) => `${c.teamName} (${c.chip}: ${c.net} net, ${c.vsAvg >= 0 ? "+" : ""}${c.vsAvg} vs avg)`).join("; ")}` : null,
+    tplCapInfo ? `Template captain: ${tplCapInfo.name} (${tplCapInfo.count} managers, ${tplCapInfo.pts} raw pts)` : null,
+    bestContrarianCap ? `Contrarian armband win: ${bestContrarianCap.teamName} captained ${bestContrarianCap.player} (${bestContrarianCap.pts} raw pts, only ${bestContrarianCap.count} captainer${bestContrarianCap.count === 1 ? "" : "s"})` : null,
+    midSquatter ? `Mid-table #${midTargetRank} prize seat: currently held by ${midSquatter.entry_name} (${midSquatter.curH.totalPoints} pts)` : null,
+    deadLastNow ? `Overall basement anchor: ${deadLastNow.entry_name} sits dead last (#${overallNow.length}) on ${deadLastNow.curH.totalPoints} pts` : null,
+    courtScan?.primary ? `FPL Court defendant this week (drop only a sly 1-line nod, DO NOT rehash the full trial): ${courtScan.primary.teamName} charged with ${courtScan.primary.chargeTitle}` : null,
+  ].filter(Boolean);
+
+  // Pick 4 contrasting micro-facts for Micro Banter
+  const microFacts = [
+    hitCostCash
+      ? `${hitCostCash.teamName} took a -${hitCostCash.transferCost} hit that literally cost them the ₹${perMwPrize} GW${gw} win`
+      : winnerText,
+    overthinkerContrast || (biggestBench?.benchPoints >= 10 ? `${biggestBench.teamName} left ${biggestBench.benchPoints} points unused on the bench` : null),
+    ironyLines[0] || (worstChip ? `${worstChip.teamName} played ${worstChip.chip} for ${worstChip.net} net pts (${worstChip.vsAvg >= 0 ? "+" : ""}${worstChip.vsAvg} vs avg)` : null),
+    heroToZero
+      ? `${heroToZero.teamName} went from ${heroToZero.prevPts} pts in GW${gw - 1} to ${heroToZero.curPts} pts in GW${gw}`
+      : biggestDropper && biggestDropper.delta <= -3
+      ? `${biggestDropper.teamName} dropped ${Math.abs(biggestDropper.delta)} places in one week (#${biggestDropper.from} → #${biggestDropper.to})`
+      : gwLoser
+      ? `${gwLoser.teamName} sits bottom of GW${gw} on ${gwLoser.gwNetPoints} net pts`
+      : null,
+  ].filter(Boolean);
+
+  return {
+    gw,
+    avgNetPoints: Math.round(avgNetPoints * 10) / 10,
+    leadAngle,
+    dossierBullets,
+    microFacts,
+    winnerBrief: personalReceipt(gwWinnersNet[0] || byNet[0]),
+    loserBrief: personalReceipt(gwLoser),
+  };
+}
+
+// ---------- AI Narrative Features (Upgraded) ----------
+async function generateAutopsyIfNeeded(gw, dossier, forceRegen = false) {
   const ref = db.doc(`autopsyReports/gw${gw}`);
   const existing = await ref.get();
   if (existing.exists && !forceRegen) return false;
+  if (!dossier || !dossier.dossierBullets?.length) return false;
 
-  const { gwWinnersNet, gwLoser, biggestBench, mostHits, mostCaptained, avgNetPoints } = stats;
-  const winnerLine =
-    gwWinnersNet.length > 1
-      ? `Tied winners (${gwWinnersNet[0].gwNetPoints} net pts each): ${gwWinnersNet.map((w) => w.teamName).join(" & ")}`
-      : gwWinnersNet[0]
-      ? `Winner: ${gwWinnersNet[0].teamName} (${gwWinnersNet[0].managerName}) with ${gwWinnersNet[0].gwNetPoints} net points`
-      : null;
+  const angleGuidance = {
+    cash_robbery: "Open with the brutal irony of someone taking a transfer hit that literally cost them the ₹500 cash prize.",
+    throne_change: "Open with the shake-up at #1 overall and the fall of the previous leader.",
+    tight_split: "Open with the razor-thin tied finish splitting the ₹500 pot.",
+    hero_to_zero: "Open with the brutal regression-to-the-mean collapse of last week's star.",
+    chip_graveyard: "Open with the chip carnage and how expensive optimism proved this week.",
+    bloodbath: "Open with how bleak and low-scoring this gameweek was across the office.",
+    overthinker_humiliation: "Open with the contrast between managers who did nothing and managers who paid minus points to do worse.",
+    runaway_clinic: "Open with the GW winner's dominant showing and who got left in the dust.",
+  };
 
-  const facts = [
-    winnerLine,
-    gwLoser ? `Bottom of the table this week: ${gwLoser.teamName} (${gwLoser.managerName}) with ${gwLoser.gwNetPoints} net points` : null,
-    `League average net score: ${Math.round(avgNetPoints * 10) / 10}`,
-    biggestBench && biggestBench.benchPoints > 0
-      ? `Most points wasted on the bench: ${biggestBench.teamName} left ${biggestBench.benchPoints} points unused`
-      : null,
-    mostHits && mostHits.transferCost > 0
-      ? `Biggest gambler: ${mostHits.teamName} took a -${mostHits.transferCost} hit on transfers`
-      : null,
-    mostCaptained ? `Most popular captain pick: ${mostCaptained[0]}, chosen by ${mostCaptained[1]} managers` : null,
-  ].filter(Boolean);
+  const prompt = `You are the deadpan, razor-sharp columnist writing "The Autopsy" for K&A Paid FPL (a 35-person office Fantasy Premier League mini-league) after Gameweek ${gw}.
 
-  const prompt = `You are a witty sports journalist covering "K&A Paid FPL", an office Fantasy Premier League mini-league. Write a short, punchy Gameweek ${gw} recap — 3 short paragraphs, casual and funny, like a proper post-match column, referencing ONLY the real names and numbers below. Plain text only, no markdown, no headers.
+${SAVAGE_VOICE_GUIDE}
 
-Facts:
-- ${facts.join("\n- ")}`;
+LEAD HOOK FOR THIS WEEK: ${angleGuidance[dossier.leadAngle] || angleGuidance.runaway_clinic}
 
-  const text = await callOpenRouter(prompt, 500, "autopsy", forceRegen);
+Structure your output as JSON with:
+1. "headline": One punchy, wry broadsheet/tabloid headline (6–12 words, no emojis).
+2. "paragraphs": Exactly 3 tight, distinct paragraphs (each 2–3 sentences).
+   - Paragraph 1: Lead with the week's main hook and money/title drama.
+   - Paragraph 2: Subtle, savage contrasts (overthinkers vs do-nothings, DNA/IQ irony, chip disasters, or streaks). Drop at most a sly 1-line nod to the FPL Court defendant without retelling their trial.
+   - Paragraph 3: Overall table stakes, mid-table #17 prize or basement anchor, and a dry closing sting.
+3. "statThatHurts": One brutal, deadpan single-sentence stat from the dossier that summarizes the week's cruelest reality (under 24 words).
+
+Real GW${gw} Dossier (use ONLY these facts):
+- ${dossier.dossierBullets.join("\n- ")}
+
+Return ONLY valid JSON:
+{ "headline": "...", "paragraphs": ["...", "...", "..."], "statThatHurts": "..." }`;
+
+  const rawText = await callOpenRouter(prompt, 750, "autopsy", forceRegen);
+  if (!rawText) return false;
+
+  const parsed = parseJsonFromAi(rawText);
+  let headline = null;
+  let text = "";
+  let statThatHurts = null;
+
+  if (parsed && Array.isArray(parsed.paragraphs) && parsed.paragraphs.length > 0) {
+    headline = parsed.headline ? String(parsed.headline).trim() : null;
+    text = parsed.paragraphs.map((p) => String(p).trim()).filter(Boolean).join("\n\n");
+    statThatHurts = parsed.statThatHurts ? String(parsed.statThatHurts).trim() : null;
+  } else {
+    // Graceful fallback if model returned plain prose
+    text = rawText.replace(/```json|```/gi, "").trim();
+  }
   if (!text) return false;
+
   await ref.set({
-    text,
     gw,
+    headline,
+    text,
+    statThatHurts,
+    leadAngle: dossier.leadAngle,
     generatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
-  console.log(`Autopsy ${existing.exists ? "regenerated" : "generated"} for GW${gw}`);
+  console.log(`Autopsy ${existing.exists ? "regenerated" : "generated"} for GW${gw} (angle: ${dossier.leadAngle})`);
   return true;
 }
 
-async function generateMicroBanterIfNeeded(gw, fixtures, gwResults, gwSquadsRollup, livePointsByElement, forceRegen = false) {
+async function generateFplCourtIfNeeded(gw, fixtures, courtScan, dossier, forceRegen = false) {
+  const ref = db.doc(`fplCourt/gw${gw}`);
+  const existing = await ref.get();
+  const existingData = existing.exists ? existing.data() : null;
+  const latestReady = findLatestReadyMatchdayFromFixtures(fixtures);
+  if (!latestReady && !forceRegen) return false;
+  const targetDate = latestReady || todayNPTServer();
+  if (!forceRegen && existingData?.lastGeneratedForDate === targetDate) return false;
+  if (!courtScan?.primary) return false;
+
+  const p = courtScan.primary;
+  const repeatNote =
+    p.priorIndictments > 0
+      ? `REPEAT OFFENDER: This is indictment #${p.priorIndictments + 1} this season for ${p.teamName}. The prosecutor should ruthlessly point out this pattern.`
+      : `First-time offender this season.`;
+
+  const prompt = `You are presiding over "FPL Court", a mock tribunal for the office mini-league "K&A Paid FPL" in Gameweek ${gw}.
+
+${SAVAGE_VOICE_GUIDE}
+
+CASE FILE:
+- Defendant: ${p.teamName} (managed by ${p.managerName})
+- Charge: ${p.chargeTitle}
+- Summary: ${p.crime}
+- ${repeatNote}
+${p.dna ? `- Season DNA: ${p.dna}` : ""}${p.iq != null ? ` · FPL IQ: ${p.iq}` : ""}
+- Exhibits:
+${p.exhibits.map((ex, i) => `  Exhibit ${String.fromCharCode(65 + i)}: ${ex}`).join("\n")}
+
+Write 4 short, razor-sharp parts:
+1. "prosecution": 2–3 sentences. Cold, courtroom-drama indictment tearing apart their FPL logic using the exhibits.
+2. "defence": 2–3 sentences. Desperate, absurdly sympathetic courtroom excuse from their defence attorney (still funny, referencing the real exhibits).
+3. "proposedSentence": 1 punchy sentence. A funny, office-safe FPL punishment if found Guilty (e.g., transfer embargo, forced captain pick, public apology to a benched player).
+4. "acquittalNote": 1 dry, sarcastic sentence if the jury lets them off Not Guilty.
+
+Return ONLY valid JSON:
+{ "prosecution": "...", "defence": "...", "proposedSentence": "...", "acquittalNote": "..." }`;
+
+  const text = await callOpenRouter(prompt, 550, "fplCourt", forceRegen);
+  const parsed = parseJsonFromAi(text);
+  if (!parsed?.prosecution || !parsed?.defence) return false;
+
+  const alsoCited = courtScan.runnerUp
+    ? {
+        entryId: courtScan.runnerUp.entryId,
+        teamName: courtScan.runnerUp.teamName,
+        chargeTitle: courtScan.runnerUp.chargeTitle,
+        chargeEmoji: courtScan.runnerUp.chargeEmoji,
+        crime: courtScan.runnerUp.crime,
+      }
+    : null;
+
+  await ref.set({
+    gw,
+    lastGeneratedForDate: targetDate,
+    chargeId: p.chargeId,
+    chargeEmoji: p.chargeEmoji,
+    chargeTitle: p.chargeTitle,
+    priorIndictments: p.priorIndictments,
+    exhibits: p.exhibits,
+    defendant: {
+      entryId: p.entryId,
+      teamName: p.teamName,
+      managerName: p.managerName,
+      crime: p.crime,
+    },
+    prosecution: String(parsed.prosecution).trim(),
+    defence: String(parsed.defence).trim(),
+    proposedSentence: parsed.proposedSentence ? String(parsed.proposedSentence).trim() : null,
+    acquittalNote: parsed.acquittalNote ? String(parsed.acquittalNote).trim() : null,
+    alsoCited,
+    verdict: existingData?.verdict ?? null,
+    generatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  console.log(`FPL Court GW${gw} generated — ${p.teamName} charged with ${p.chargeTitle}`);
+  return true;
+}
+
+async function generatePressConferenceIfNeeded(gw, fixtures, dossier, forceRegen = false) {
+  const ref = db.doc(`pressConference/gw${gw}`);
+  const existing = await ref.get();
+  const existingData = existing.exists ? existing.data() : null;
+  const latestReady = findLatestReadyMatchdayFromFixtures(fixtures);
+  if (!latestReady && !forceRegen) return false;
+  const targetDate = latestReady || todayNPTServer();
+  if (!forceRegen && existingData?.lastGeneratedForDate === targetDate) return false;
+
+  const w = dossier?.winnerBrief;
+  const l = dossier?.loserBrief;
+  if (!w || !l) return false;
+
+  const fmtBrief = (b) =>
+    [
+      `${b.teamName} (${b.managerName}): ${b.points} net pts (gross ${b.grossPoints}, league avg ${dossier.avgNetPoints})`,
+      `Transfers: ${b.transfers}${b.transferCost > 0 ? ` (-${b.transferCost} hit)` : ""}`,
+      b.chip ? `Chip played: ${b.chip}` : null,
+      b.captain ? `Captain: ${b.captain}` : null,
+      `Bench left unused: ${b.benchPoints} pts`,
+      b.rankMove ? `Table move: ${b.rankMove}` : null,
+      b.prevGwPts != null ? `Last week (GW${gw - 1}): ${b.prevGwPts} net pts` : null,
+      b.dna || b.iq != null ? `Reputation: ${b.dna || ""}${b.iq != null ? ` (FPL IQ ${b.iq})` : ""}` : null,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+  const prompt = `You are a sharp football journalist conducting the post-match Press Conference for "K&A Paid FPL" after Gameweek ${gw}.
+
+${SAVAGE_VOICE_GUIDE}
+
+Interview TWO managers using their SPECIFIC receipts below (grill the winner on any lucky/lazy detail like 0 transfers or a lucky captain; grill the loser on their actual hits, bench, or IQ/DNA contradiction):
+1. WINNER: ${fmtBrief(w)}
+2. LOSER: ${fmtBrief(l)}
+
+Each segment needs:
+- "question": 1 sharp, probing journalist question referencing their real receipt.
+- "answer": 2–3 sentences in classic delusional/smug football manager press-conference style (like Mourinho, Pep, or Ten Hag defending an indefensible FPL decision).
+
+Return ONLY valid JSON:
+{ "winner": { "question": "...", "answer": "..." }, "loser": { "question": "...", "answer": "..." } }`;
+
+  const text = await callOpenRouter(prompt, 520, "pressConference", forceRegen);
+  const parsed = parseJsonFromAi(text);
+  if (!parsed?.winner || !parsed?.loser) return false;
+
+  await ref.set({
+    gw,
+    lastGeneratedForDate: targetDate,
+    winner: {
+      entryId: w.entryId,
+      teamName: w.teamName,
+      points: w.points,
+      question: String(parsed.winner.question || "").trim(),
+      answer: String(parsed.winner.answer || "").trim(),
+    },
+    loser: {
+      entryId: l.entryId,
+      teamName: l.teamName,
+      points: l.points,
+      question: String(parsed.loser.question || "").trim(),
+      answer: String(parsed.loser.answer || "").trim(),
+    },
+    generatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  console.log(`Press Conference GW${gw} generated`);
+  return true;
+}
+
+async function generateMicroBanterIfNeeded(gw, fixtures, dossier, forceRegen = false) {
   const ref = db.doc(`microBanter/gw${gw}`);
   const existing = await ref.get();
   const existingData = existing.exists ? existing.data() : null;
@@ -2977,29 +4102,19 @@ async function generateMicroBanterIfNeeded(gw, fixtures, gwResults, gwSquadsRoll
   const targetDate = latestReady || todayNPTServer();
   if (!forceRegen && existingData?.lastGeneratedForDate === targetDate) return false;
 
-  const byPoints = [...gwResults].sort((a, b) => b.gwNetPoints - a.gwNetPoints);
-  const winner = byPoints[0];
-  const biggestBench = [...gwResults].sort((a, b) => b.benchPoints - a.benchPoints)[0];
-  const captainBlank = gwResults.find((r) => {
-    const squad = gwSquadsRollup[r.entryId];
-    return squad?.captain && (livePointsByElement[squad.captain] || 0) < 3;
-  });
-
-  const facts = [
-    winner ? `${winner.teamName} is leading GW${gw} with ${winner.gwNetPoints} net points` : null,
-    biggestBench && biggestBench.benchPoints > 8
-      ? `${biggestBench.teamName} left ${biggestBench.benchPoints} points on the bench`
-      : null,
-    captainBlank ? `${captainBlank.teamName}'s captain blanked` : null,
-  ].filter(Boolean);
+  const facts = dossier?.microFacts || [];
   if (facts.length === 0) return false;
 
-  const prompt = `Write ${facts.length} punchy, funny one-liners (one per fact, under 20 words each) for "K&A Paid FPL", an office Fantasy Premier League mini-league in Gameweek ${gw}. Plain text, one line per bullet, no numbering, no markdown.
+  const prompt = `Write ${facts.length} razor-sharp, deadpan office-banter one-liners (one per fact, under 22 words each) for "K&A Paid FPL" in Gameweek ${gw}.
+
+${SAVAGE_VOICE_GUIDE}
+
+Plain text only — one line per item, no numbering, no bullet symbols, no markdown.
 
 Facts:
 ${facts.map((f) => `- ${f}`).join("\n")}`;
 
-  const text = await callOpenRouter(prompt, 250, "microBanter", forceRegen);
+  const text = await callOpenRouter(prompt, 280, "microBanter", forceRegen);
   if (!text) return false;
   const lines = text
     .split("\n")
@@ -3014,122 +4129,7 @@ ${facts.map((f) => `- ${f}`).join("\n")}`;
     lines,
     generatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
-  console.log(`Micro Banter generated for GW${gw} (${lines.length} lines)`);
-  return true;
-}
-
-async function generateFplCourtIfNeeded(
-  gw,
-  fixtures,
-  gwResults,
-  gwSquadsRollup,
-  livePointsByElement,
-  avgPoints,
-  playersMeta,
-  forceRegen = false
-) {
-  const ref = db.doc(`fplCourt/gw${gw}`);
-  const existing = await ref.get();
-  const existingData = existing.exists ? existing.data() : null;
-  const latestReady = findLatestReadyMatchdayFromFixtures(fixtures);
-  if (!latestReady && !forceRegen) return false;
-  const targetDate = latestReady || todayNPTServer();
-  if (!forceRegen && existingData?.lastGeneratedForDate === targetDate) return false;
-
-  const defendant = [...gwResults].sort((a, b) => b.benchPoints - a.benchPoints)[0];
-  if (!defendant || defendant.benchPoints < 4) return false;
-  const squad = gwSquadsRollup[defendant.entryId];
-  const bestBench = squad?.bench
-    ?.map((id) => ({ id, pts: livePointsByElement[id] || 0 }))
-    ?.sort((a, b) => b.pts - a.pts)?.[0];
-
-  const facts = [
-    `Defendant: ${defendant.teamName} (managed by ${defendant.managerName})`,
-    `Crime: Left ${defendant.benchPoints} points unused on the bench in GW${gw}`,
-    bestBench
-      ? `Key exhibit: ${playersMeta[bestBench.id]?.n || "Unknown"} scored ${bestBench.pts} points on the bench`
-      : null,
-    `Their net score: ${defendant.gwNetPoints} points (league average ${Math.round(avgPoints)} pts)`,
-  ].filter(Boolean);
-
-  const prompt = `You are presiding over "FPL Court", a funny mock tribunal for an office Fantasy Premier League league called K&A Paid FPL.
-
-Defendant: ${defendant.teamName}.
-1. PROSECUTION (2-3 sentences): Dramatic, funny case against them.
-2. DEFENCE (2-3 sentences): Their best sympathetic-yet-funny excuse.
-
-Facts:
-${facts.map((f) => `- ${f}`).join("\n")}
-
-Return ONLY valid JSON: { "prosecution": "...", "defence": "..." }`;
-
-  const text = await callOpenRouter(prompt, 400, "fplCourt", forceRegen);
-  const parsed = parseJsonFromAi(text);
-  if (!parsed?.prosecution || !parsed?.defence) return false;
-
-  await ref.set({
-    gw,
-    lastGeneratedForDate: targetDate,
-    defendant: {
-      entryId: defendant.entryId,
-      teamName: defendant.teamName,
-      managerName: defendant.managerName,
-      crime: `${defendant.benchPoints} bench points wasted`,
-    },
-    prosecution: parsed.prosecution,
-    defence: parsed.defence,
-    verdict: existingData?.verdict ?? null,
-    generatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  });
-  console.log(`FPL Court generated for GW${gw} — defendant: ${defendant.teamName}`);
-  return true;
-}
-
-async function generatePressConferenceIfNeeded(gw, fixtures, gwResults, avgPoints, forceRegen = false) {
-  const ref = db.doc(`pressConference/gw${gw}`);
-  const existing = await ref.get();
-  const existingData = existing.exists ? existing.data() : null;
-  const latestReady = findLatestReadyMatchdayFromFixtures(fixtures);
-  if (!latestReady && !forceRegen) return false;
-  const targetDate = latestReady || todayNPTServer();
-  if (!forceRegen && existingData?.lastGeneratedForDate === targetDate) return false;
-
-  const byPoints = [...gwResults].sort((a, b) => b.gwNetPoints - a.gwNetPoints);
-  const winner = byPoints[0];
-  const loser = byPoints[byPoints.length - 1];
-  if (!winner || !loser) return false;
-
-  const prompt = `You are a sports journalist covering "K&A Paid FPL", an office Fantasy Premier League mini-league. Write a funny post-match press conference for Gameweek ${gw}.
-
-Two interview segments:
-1. Winner: ${winner.teamName} (${winner.managerName}) with ${winner.gwNetPoints} net points
-2. Loser: ${loser.teamName} (${loser.managerName}) with ${loser.gwNetPoints} net points (league avg ${Math.round(avgPoints)})
-
-Each segment: 1 journalist question + 2-3 sentence manager answer. Plain text, no markdown.
-Return ONLY valid JSON: { "winner": { "question": "...", "answer": "..." }, "loser": { "question": "...", "answer": "..." } }`;
-
-  const text = await callOpenRouter(prompt, 450, "pressConference", forceRegen);
-  const parsed = parseJsonFromAi(text);
-  if (!parsed?.winner || !parsed?.loser) return false;
-
-  await ref.set({
-    gw,
-    lastGeneratedForDate: targetDate,
-    winner: {
-      entryId: winner.entryId,
-      teamName: winner.teamName,
-      points: winner.gwNetPoints,
-      ...parsed.winner,
-    },
-    loser: {
-      entryId: loser.entryId,
-      teamName: loser.teamName,
-      points: loser.gwNetPoints,
-      ...parsed.loser,
-    },
-    generatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  });
-  console.log(`Press Conference generated for GW${gw}`);
+  console.log(`Micro Banter GW${gw} generated (${lines.length} lines)`);
   return true;
 }
 
