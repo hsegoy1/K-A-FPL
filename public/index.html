@@ -18,7 +18,7 @@
   --club-p:#FF2E92; --club-s:#00E5FF;
 }
 *{box-sizing:border-box;}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-b);padding-bottom:76px;-webkit-font-smoothing:antialiased;position:relative;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-b);padding-bottom:108px;-webkit-font-smoothing:antialiased;position:relative;}
 body::before{content:'';position:fixed;inset:0;z-index:-2;
   background:
     radial-gradient(60% 45% at 15% 0%, color-mix(in srgb, var(--club-p) 38%, transparent), transparent 60%),
@@ -95,11 +95,9 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 }
 
 @media (min-width: 860px){
-  body{padding-bottom:0;}
-  main{padding:20px 24px 60px;}
-  .tabbar{position:static;background:none;border:none;backdrop-filter:none;justify-content:center;gap:28px;padding:14px 6px 6px;max-width:1120px;margin:0 auto;}
-  .tab{flex:0 0 auto;flex-direction:row;gap:7px;font-size:13px;padding:8px 4px;}
-  .tab .ic{font-size:16px;}
+  body{padding-bottom:112px;}
+  main{padding:20px 24px 40px;}
+  .dock-wrap{bottom:16px;max-width:460px;}
   .awards-grid{grid-template-columns:repeat(auto-fit, minmax(230px,1fr));}
   .highlights-grid{grid-template-columns:repeat(4, 1fr);}
   .pv-topbar-inner,.pv-body-inner{max-width:760px;}
@@ -644,7 +642,33 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 /* ---------- Floating Controls, Admin, Onboarding, Sheet, Intro, Toast ---------- */
 .npt-clock{font-family:var(--font-m);font-size:11px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px;}
 .npt-clock b{color:var(--text);}
-.deadline-banner{display:flex;align-items:center;gap:8px;background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.3);border-radius:12px;padding:8px 12px;margin-top:12px;font-family:var(--font-m);font-size:12px;color:var(--gold);}
+/* ---------- Animated Grim Reaper Deadline Loader ---------- */
+.deadline-banner{margin-top:12px;background:rgba(23,15,38,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,77,109,.32);border-radius:14px;padding:10px 14px 10px;position:relative;overflow:hidden;}
+.deadline-banner.is-urgent{border-color:rgba(255,46,146,.72);box-shadow:0 0 18px rgba(255,46,146,.18);}
+.deadline-banner.is-locked{border-color:rgba(255,210,63,.45);}
+.dl-scene{position:relative;height:44px;margin-bottom:6px;display:flex;align-items:flex-end;}
+.dl-track{position:relative;width:100%;height:9px;border-radius:99px;background:rgba(255,255,255,.11);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.55);}
+.dl-fill{height:100%;width:var(--dl-pct, 18%);border-radius:99px;background:linear-gradient(90deg,#9c0d38,#e61955 58%,#ff4d6d);box-shadow:0 0 12px rgba(255,46,146,.55);transition:width .9s cubic-bezier(.22,1,.36,1);}
+.deadline-banner.is-urgent .dl-fill{animation:dlPulse 1.4s ease-in-out infinite;}
+@keyframes dlPulse{0%,100%{filter:brightness(1);}50%{filter:brightness(1.25);}}
+.dl-reaper{position:absolute;bottom:7px;left:clamp(6px, calc(var(--dl-pct, 18%) - 24px), calc(100% - 58px));width:38px;height:38px;pointer-events:none;transition:left .9s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 0 8px rgba(255,46,146,.45));z-index:2;}
+.dl-reaper svg{width:100%;height:100%;display:block;animation:reaperCreep 2.2s ease-in-out infinite;}
+.dl-reaper .scythe-arm{transform-origin:22px 20px;animation:scytheSway 2.2s ease-in-out infinite;}
+.deadline-banner.is-urgent .dl-reaper svg{animation-duration:1.15s;}
+.deadline-banner.is-urgent .dl-reaper .scythe-arm{animation-duration:1.15s;}
+@keyframes reaperCreep{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-2.5px) rotate(3deg);}}
+@keyframes scytheSway{0%,100%{transform:rotate(-8deg);}50%{transform:rotate(14deg);}}
+.dl-worker{position:absolute;bottom:7px;right:4px;width:36px;height:36px;pointer-events:none;z-index:2;}
+.dl-worker svg{width:100%;height:100%;display:block;}
+.dl-worker .typing-arm{transform-origin:15px 19px;animation:typeFrenzy .45s ease-in-out infinite;}
+.dl-worker .sweat-drop{animation:sweatFall 1.8s ease-in infinite;opacity:0;}
+.deadline-banner.is-urgent .dl-worker .typing-arm{animation-duration:.22s;}
+.deadline-banner.is-urgent .dl-worker .sweat-drop{animation-duration:.85s;}
+.deadline-banner.is-locked .dl-worker .typing-arm{animation:none;}
+@keyframes typeFrenzy{0%,100%{transform:rotate(0deg);}50%{transform:rotate(-11deg);}}
+@keyframes sweatFall{0%{opacity:0;transform:translateY(0);}25%{opacity:1;}100%{opacity:0;transform:translateY(7px);}}
+.dl-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--font-m);font-size:11.5px;color:var(--gold);}
+.dl-caption .dl-npt{font-size:10.5px;color:var(--muted);}
 .admin-gear{position:fixed;top:12px;left:12px;z-index:40;width:34px;height:34px;border-radius:50%;background:rgba(23,15,38,.65);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;}
 .volume-btn{position:fixed;top:54px;left:12px;z-index:40;width:34px;height:34px;border-radius:50%;background:rgba(23,15,38,.65);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;}
 .viewing-pill{position:fixed;top:12px;right:12px;z-index:40;display:flex;align-items:center;gap:6px;background:rgba(23,15,38,.72);backdrop-filter:blur(14px);border:1px solid rgba(0,229,255,.28);border-radius:20px;padding:6px 12px 6px 6px;cursor:pointer;font-size:11.5px;max-width:56vw;}
@@ -685,10 +709,19 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 .activity-row .act-today{font-family:var(--font-m);color:var(--accent2);flex-shrink:0;}
 .activity-row .act-week{font-family:var(--font-m);color:var(--muted);font-size:10.5px;flex-shrink:0;}
 
-.tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(13,7,21,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:50;}
-.tab{flex:1;background:none;border:none;color:var(--muted);font-size:10.5px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;}
-.tab .ic{font-size:18px;}
-.tab.active{color:var(--accent2);}
+/* ---------- Meniscus Parametric Liquid-Notch Bottom Dock ---------- */
+.dock-wrap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:440px;height:80px;z-index:60;pointer-events:none;user-select:none;-webkit-user-select:none;}
+.dock-skin{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 28px rgba(0,0,0,.68));pointer-events:none;}
+.dock-fill{fill:url(#mnPlate);stroke:url(#mnRim);stroke-width:1.25;}
+.dock-bead{position:absolute;top:0;left:0;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 28%, #ffffff 0%, var(--bead-c, #00E5FF) 52%, color-mix(in srgb, var(--bead-c, #00E5FF) 75%, #0D0715) 100%);box-shadow:0 0 18px color-mix(in srgb, var(--bead-c, #00E5FF) 80%, transparent), 0 0 34px color-mix(in srgb, var(--bead-c, #00E5FF) 42%, transparent), inset 0 -2px 5px rgba(0,0,0,.28);cursor:grab;pointer-events:auto;touch-action:none;z-index:3;transition:background .28s ease, box-shadow .28s ease;}
+.dock-bead:active,.dock-bead.dragging{cursor:grabbing;filter:brightness(1.12);}
+.tabbar{position:absolute;left:0;right:0;top:18px;bottom:0;display:flex;align-items:center;padding:0 14px;pointer-events:auto;z-index:2;}
+.tab{flex:1;height:100%;background:none;border:none;color:var(--muted);font-family:var(--font-b);font-size:10px;font-weight:600;padding:8px 2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;position:relative;transition:color .22s ease, transform .22s ease;}
+.tab .ic{font-size:17px;line-height:1;transition:transform .25s cubic-bezier(.22,1,.36,1), filter .25s ease;}
+.tab .tab-lbl{font-size:10px;letter-spacing:.02em;opacity:.72;transition:opacity .2s ease, color .2s ease;}
+.tab.active{color:var(--acc, var(--accent2));}
+.tab.active .ic{transform:translateY(2px) scale(1.08);filter:drop-shadow(0 0 8px color-mix(in srgb, var(--acc, #00E5FF) 65%, transparent));}
+.tab.active .tab-lbl{opacity:1;color:var(--acc, var(--accent2));font-weight:700;}
 
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:160;display:none;}
 .overlay.show{display:block;}
@@ -758,9 +791,8 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 @keyframes shineSweep{0%{opacity:1;background-position:-120% -120%;}100%{opacity:0;background-position:120% 120%;}}
 .intro-skip{position:absolute;bottom:24px;right:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);border-radius:10px;padding:8px 14px;font-family:var(--font-m);font-size:11px;cursor:pointer;z-index:5;}
 
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(23,15,38,.92);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:11px 16px;font-size:12.5px;z-index:200;opacity:0;transition:all .3s ease;max-width:88vw;text-align:center;pointer-events:none;}
+.toast{position:fixed;bottom:106px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(23,15,38,.92);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:11px 16px;font-size:12.5px;z-index:200;opacity:0;transition:all .3s ease;max-width:88vw;text-align:center;pointer-events:none;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
-@media (min-width:860px){.toast{bottom:24px;}}
 </style>
 </head>
 <body>
@@ -827,13 +859,30 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 <div class="mode-label">Table view</div>
 <div class="mode-select" id="mode-select"></div>
 
-<nav class="tabbar">
-  <button class="tab active" data-view="table"><span class="ic">🏆</span>Table</button>
-  <button class="tab" data-view="insights"><span class="ic">📊</span>Insights</button>
-  <button class="tab" data-view="drama"><span class="ic">🎭</span>Drama</button>
-  <button class="tab" data-view="awards"><span class="ic">🏅</span>Awards</button>
-  <button class="tab" data-view="prize"><span class="ic">💰</span>Prize</button>
-</nav>
+<div class="dock-wrap" id="meniscus-dock">
+  <svg class="dock-skin" id="dock-skin" aria-hidden="true">
+    <defs>
+      <linearGradient id="mnPlate" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1E1333" stop-opacity="0.96"/>
+        <stop offset="100%" stop-color="#0E0819" stop-opacity="0.98"/>
+      </linearGradient>
+      <linearGradient id="mnRim" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#FF2E92" stop-opacity="0.35"/>
+        <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.6"/>
+        <stop offset="100%" stop-color="#FF2E92" stop-opacity="0.35"/>
+      </linearGradient>
+    </defs>
+    <path class="dock-fill" id="dock-skin-path" d="" />
+  </svg>
+  <span class="dock-bead" id="dock-bead" title="Drag or tap tabs" aria-hidden="true"></span>
+  <nav class="tabbar" role="tablist" aria-label="Primary navigation">
+    <button class="tab active" role="tab" aria-selected="true" data-view="table" style="--acc:#00E5FF"><span class="ic">🏆</span><span class="tab-lbl">Table</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="insights" style="--acc:#39FF88"><span class="ic">📊</span><span class="tab-lbl">Insights</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="drama" style="--acc:#FF2E92"><span class="ic">🎭</span><span class="tab-lbl">Drama</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="awards" style="--acc:#FFD23F"><span class="ic">🏅</span><span class="tab-lbl">Awards</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="prize" style="--acc:#FFB800"><span class="ic">💰</span><span class="tab-lbl">Prize</span></button>
+  </nav>
+</div>
 
 <main>
   <div id="view-table" class="view active">
@@ -1181,6 +1230,7 @@ let IS_FINAL = false;
 let ALL_MATCHES_FINISHED = false;
 let LEAGUE_NAME = "Office FPL";
 let NEXT_DEADLINE = null;
+let PREV_DEADLINE = null;
 let NEXT_GW = null;
 let LAST_SYNCED_MS = 0;
 
@@ -1328,6 +1378,7 @@ async function loadCoreData(){
     ALL_MATCHES_FINISHED = !!meta.allMatchesFinished;
     LEAGUE_NAME = meta.leagueName || "Office FPL";
     NEXT_DEADLINE = meta.nextDeadline ? new Date(meta.nextDeadline) : null;
+    PREV_DEADLINE = meta.prevDeadline ? new Date(meta.prevDeadline) : null;
     NEXT_GW = meta.nextGw || null;
     LAST_SYNCED_MS = meta.lastSyncedAt?.toMillis ? meta.lastSyncedAt.toMillis() : 0;
   }
@@ -1832,18 +1883,93 @@ function renderLeagueHeader(){
   }
 }
 
+let deadlineDomMounted = false;
+function mountDeadlineSkeleton(el){
+  if(deadlineDomMounted) return;
+  deadlineDomMounted = true;
+  el.innerHTML = `
+    <div class="dl-scene" aria-hidden="true">
+      <div class="dl-track"><div class="dl-fill" id="dl-fill"></div></div>
+      <div class="dl-reaper" id="dl-reaper">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g class="scythe-arm">
+            <path d="M23 22 L38 7" stroke="#E0D2FF" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M37 7 C43 9 45 16 42 22 C41 16 38 13 33 11 Z" fill="#FF2E92" stroke="#FFD23F" stroke-width="0.7"/>
+          </g>
+          <path d="M18 10 C13 10 10 15 10 21 L7 40 L28 40 L25 22 C25 14 22 10 18 10 Z" fill="#C9144A"/>
+          <path d="M18 12 C14.5 12 12.5 15.5 12.5 19.5 C12.5 22.5 15 24 18 24 C21 24 23 22 23 19.5 C23 15.5 21 12 18 12 Z" fill="#120820"/>
+          <circle cx="16.3" cy="18.2" r="1.25" fill="#FF4D6D"/>
+          <circle cx="20.1" cy="18.2" r="1.25" fill="#FF4D6D"/>
+          <path d="M10 38 Q13 42 16 39 Q19 42 22 39 Q25 42 28 38" fill="#C9144A"/>
+        </svg>
+      </div>
+      <div class="dl-worker" id="dl-worker">
+        <svg viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="29" width="21" height="3" rx="1.2" fill="#5A457A"/>
+          <rect x="35" y="32" width="3" height="9" rx="1" fill="#463363"/>
+          <path d="M23 29 L26 21 L36 21 L34 29 Z" fill="#2A1D42" stroke="#00E5FF" stroke-width="1.2"/>
+          <circle cx="16" cy="14" r="4.2" fill="#E6DAFF"/>
+          <path d="M13 19 C11 22 11 29 14 31 L20 31 L20 40 L17 40 L16 33 L11 33 L11 40 L8 40 L8 28 C8 22 10 19 13 19 Z" fill="#B6A3DB"/>
+          <g class="typing-arm">
+            <path d="M14 21 L23 26" stroke="#E6DAFF" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+          <path class="sweat-drop" d="M10.5 11 C10.5 11 8.5 14 10.5 15.2 C12.5 14 10.5 11 10.5 11 Z" fill="#00E5FF"/>
+        </svg>
+      </div>
+    </div>
+    <div class="dl-caption">
+      <span id="dl-main-text">Loading deadline…</span>
+      <span class="dl-npt" id="dl-npt-text"></span>
+    </div>`;
+}
 function renderDeadline(){
   const el = document.getElementById("deadline-banner");
+  if(!el) return;
   if(GW_COUNT === 38 && IS_FINAL){
-    el.innerHTML = `<span class="dl-ic">🏁</span> Season Complete — Final Standings Locked`;
+    deadlineDomMounted = false;
+    el.className = "deadline-banner is-locked";
+    el.innerHTML = `<div class="dl-caption"><span>🏁 Season Complete — Final Standings Locked</span></div>`;
     return;
   }
-  if(!NEXT_DEADLINE){ el.innerHTML = `<span class="dl-ic">⏱</span> Next deadline not synced yet`; return; }
-  const diff = NEXT_DEADLINE.getTime() - Date.now();
+  if(!NEXT_DEADLINE){
+    deadlineDomMounted = false;
+    el.className = "deadline-banner";
+    el.innerHTML = `<div class="dl-caption"><span>⏱ Next deadline not synced yet</span></div>`;
+    return;
+  }
+  mountDeadlineSkeleton(el);
+  const nowMs = Date.now();
+  const nextMs = NEXT_DEADLINE.getTime();
+  const diff = nextMs - nowMs;
   const nptStr = fmtNPT(NEXT_DEADLINE, { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
-  if(diff <= 0){ el.innerHTML = `<span class="dl-ic">🔒</span> Gates closed — GW${NEXT_GW || GW_COUNT + 1} is live`; return; }
-  const d = Math.floor(diff/86400000), h = Math.floor(diff%86400000/3600000), m = Math.floor(diff%3600000/60000), s = Math.floor(diff%60000/1000);
-  el.innerHTML = `<span class="dl-ic">⏱</span> GW${NEXT_GW || GW_COUNT + 1} locks in ${d}d ${h}h ${m}m ${s}s <span style="opacity:.7">&middot; ${nptStr} NPT</span>`;
+  const mainTxt = document.getElementById("dl-main-text");
+  const nptTxt = document.getElementById("dl-npt-text");
+
+  if(diff <= 0){
+    el.style.setProperty("--dl-pct", "96%");
+    el.className = "deadline-banner is-locked";
+    mainTxt.textContent = `🔒 Gates closed — GW${NEXT_GW || GW_COUNT + 1} is live`;
+    nptTxt.textContent = `${nptStr} NPT`;
+    return;
+  }
+
+  // Real progress between previous GW deadline (or 7-day fallback) and upcoming deadline
+  const DEFAULT_SPAN = 7 * 86400000;
+  const startMs = (PREV_DEADLINE && PREV_DEADLINE.getTime() < nextMs)
+    ? PREV_DEADLINE.getTime()
+    : (nextMs - DEFAULT_SPAN);
+  const span = Math.max(3600000, nextMs - startMs);
+  const rawPct = ((nowMs - startMs) / span) * 100;
+  const clampedPct = Math.max(10, Math.min(92, rawPct));
+  el.style.setProperty("--dl-pct", `${clampedPct.toFixed(2)}%`);
+  el.className = diff < 24 * 3600000 ? "deadline-banner is-urgent" : "deadline-banner";
+
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  mainTxt.textContent = `GW${NEXT_GW || GW_COUNT + 1} deadline: ${d}d ${h}h ${m}m ${s}s`;
+  nptTxt.textContent = `${nptStr} NPT`;
 }
 function renderNptClock(){
   const now = new Date();
@@ -4741,18 +4867,223 @@ document.querySelectorAll(".if-pill").forEach(pill => {
   });
 });
 
-// Main Tab Switching (Lazy Loads Tabs on Demand!)
-document.querySelectorAll(".tab").forEach(btn => {
-  btn.addEventListener("click", () => {
-    closeSheet();
-    activeTab = btn.dataset.view;
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("view-" + activeTab).classList.add("active");
-    ensureTabLoaded(activeTab);
+// ---------- Meniscus Parametric Liquid-Notch Bottom Dock (Spring Physics + Drag + Tap) ----------
+const TAB_ACCENTS = {
+  table: "#00E5FF",
+  insights: "#39FF88",
+  drama: "#FF2E92",
+  awards: "#FFD23F",
+  prize: "#FFB800",
+};
+const dockWrap = document.getElementById("meniscus-dock");
+const dockSkin = document.getElementById("dock-skin");
+const dockPath = document.getElementById("dock-skin-path");
+const dockBead = document.getElementById("dock-bead");
+const dockTabs = Array.from(document.querySelectorAll(".tabbar .tab"));
+
+const meniscus = {
+  x: 0,
+  targetX: 0,
+  vx: 0,
+  dragging: false,
+  raf: null,
+  initialized: false,
+};
+
+function getDockMetrics(){
+  const rect = dockWrap.getBoundingClientRect();
+  const W = Math.max(260, rect.width);
+  const H = Math.max(76, rect.height);
+  const topPad = 18;
+  const plateH = H - topPad;
+  const cr = 18;
+  const rb = 19;
+  const by = -3; // bead sits slightly above the plate top edge inside the carved meniscus
+  const s = 11;
+  const centers = dockTabs.map(t => {
+    const tr = t.getBoundingClientRect();
+    return (tr.left - rect.left) + tr.width / 2;
   });
+  return { rect, W, H, topPad, plateH, cr, rb, by, s, centers };
+}
+
+function drawMeniscus(bx, vx){
+  const { W, H, topPad, cr, rb, by, s } = getDockMetrics();
+  dockSkin.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+  // Exact tangent-circle meniscus geometry with velocity-driven shoulder lean
+  const reach = (sr) => Math.sqrt(Math.max(1, (sr + rb) * (sr + rb) - (sr - by) * (sr - by)));
+  const mag = Math.min(Math.abs(vx) / 14, 1.5);
+  const q = Math.max(-1, Math.min(1, vx / 18));
+  let sL = s * (1 + 0.06 * mag + 0.40 * q);
+  let sR = s * (1 + 0.06 * mag - 0.40 * q);
+
+  // Gracefully tighten outer shoulder if near rounded dock corners so bead stays dead-centered on Tab 0 & Tab 4
+  const maxSForSpace = (avail) => {
+    if(avail <= rb + 2) return 2;
+    const lo = 2, hi = 28;
+    let a = lo, b = hi;
+    for(let k = 0; k < 8; k++){
+      const mid = (a + b) / 2;
+      if(reach(mid) <= avail) a = mid; else b = mid;
+    }
+    return a;
+  };
+  sL = Math.min(sL, maxSForSpace(bx - cr - 2));
+  sR = Math.min(sR, maxSForSpace(W - cr - 2 - bx));
+
+  const dxL = reach(sL);
+  const dxR = reach(sR);
+  const leftStart = Math.max(cr + 1, bx - dxL);
+  const rightEnd = Math.min(W - cr - 1, bx + dxR);
+
+  const txL = bx - dxL * (rb / (sL + rb));
+  const tyL = topPad + (sL * (rb + by)) / (sL + rb);
+  const txR = bx + dxR * (rb / (sR + rb));
+  const tyR = topPad + (sR * (rb + by)) / (sR + rb);
+
+  const f = (n) => n.toFixed(2);
+  const d = [
+    `M 0 ${f(topPad + cr)}`,
+    `A ${cr} ${cr} 0 0 1 ${cr} ${topPad}`,
+    `L ${f(leftStart)} ${topPad}`,
+    `A ${f(sL)} ${f(sL)} 0 0 1 ${f(txL)} ${f(tyL)}`,
+    `A ${rb} ${rb} 0 0 0 ${f(txR)} ${f(tyR)}`,
+    `A ${f(sR)} ${f(sR)} 0 0 1 ${f(rightEnd)} ${topPad}`,
+    `L ${f(W - cr)} ${topPad}`,
+    `A ${cr} ${cr} 0 0 1 ${f(W)} ${f(topPad + cr)}`,
+    `L ${f(W)} ${f(H - cr)}`,
+    `A ${cr} ${cr} 0 0 1 ${f(W - cr)} ${f(H)}`,
+    `L ${cr} ${f(H)}`,
+    `A ${cr} ${cr} 0 0 1 0 ${f(H - cr)}`,
+    `Z`,
+  ].join(" ");
+
+  dockPath.setAttribute("d", d);
+  dockBead.style.left = `${bx}px`;
+  dockBead.style.top = `${topPad + by}px`;
+}
+
+function stepMeniscus(){
+  if(meniscus.dragging){
+    drawMeniscus(meniscus.x, meniscus.vx);
+    meniscus.vx *= 0.72;
+    meniscus.raf = requestAnimationFrame(stepMeniscus);
+    return;
+  }
+  // Smooth critically-damped spring toward target tab center
+  const stiffness = 0.22;
+  const damping = 0.74;
+  const ax = (meniscus.targetX - meniscus.x) * stiffness;
+  meniscus.vx = (meniscus.vx + ax) * damping;
+  meniscus.x += meniscus.vx;
+
+  if(Math.abs(meniscus.targetX - meniscus.x) < 0.2 && Math.abs(meniscus.vx) < 0.15){
+    meniscus.x = meniscus.targetX;
+    meniscus.vx = 0;
+    drawMeniscus(meniscus.x, 0);
+    meniscus.raf = null;
+    return;
+  }
+  drawMeniscus(meniscus.x, meniscus.vx);
+  meniscus.raf = requestAnimationFrame(stepMeniscus);
+}
+
+function kickMeniscus(){
+  if(!meniscus.raf) meniscus.raf = requestAnimationFrame(stepMeniscus);
+}
+
+function activateTab(viewName, instant = false){
+  const btn = dockTabs.find(t => t.dataset.view === viewName) || dockTabs[0];
+  if(!btn) return;
+  const idx = dockTabs.indexOf(btn);
+  const { centers } = getDockMetrics();
+  const target = centers[idx] || 0;
+
+  if(activeTab !== viewName){
+    closeSheet();
+    activeTab = viewName;
+    dockTabs.forEach(t => {
+      const on = t === btn;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("view-" + activeTab)?.classList.add("active");
+    ensureTabLoaded(activeTab);
+  }
+
+  const acc = TAB_ACCENTS[viewName] || "#00E5FF";
+  dockBead.style.setProperty("--bead-c", acc);
+  meniscus.targetX = target;
+  if(instant || !meniscus.initialized){
+    meniscus.initialized = true;
+    meniscus.x = target;
+    meniscus.vx = 0;
+    drawMeniscus(target, 0);
+  } else {
+    kickMeniscus();
+  }
+}
+
+// Main Tab Switching (Tap)
+dockTabs.forEach(btn => {
+  btn.addEventListener("click", () => activateTab(btn.dataset.view, false));
 });
+
+// Interactive Bead Dragging (Drag along the dock to scrub & snap to nearest tab)
+dockBead.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  dockBead.setPointerCapture(e.pointerId);
+  meniscus.dragging = true;
+  dockBead.classList.add("dragging");
+  kickMeniscus();
+});
+dockBead.addEventListener("pointermove", (e) => {
+  if(!meniscus.dragging) return;
+  const { rect, centers } = getDockMetrics();
+  const minX = centers[0] ?? 40;
+  const maxX = centers[centers.length - 1] ?? (rect.width - 40);
+  const nx = Math.max(minX, Math.min(maxX, e.clientX - rect.left));
+  meniscus.vx = nx - meniscus.x;
+  meniscus.x = nx;
+
+  // Live accent color preview of whichever tab the bead is hovering over
+  let nearestIdx = 0, bestDist = Infinity;
+  centers.forEach((c, i) => {
+    const d = Math.abs(c - nx);
+    if(d < bestDist){ bestDist = d; nearestIdx = i; }
+  });
+  const hoverView = dockTabs[nearestIdx]?.dataset.view;
+  if(hoverView) dockBead.style.setProperty("--bead-c", TAB_ACCENTS[hoverView] || "#00E5FF");
+});
+function finishBeadDrag(){
+  if(!meniscus.dragging) return;
+  meniscus.dragging = false;
+  dockBead.classList.remove("dragging");
+  const { centers } = getDockMetrics();
+  let nearestIdx = 0, bestDist = Infinity;
+  centers.forEach((c, i) => {
+    const d = Math.abs(c - meniscus.x);
+    if(d < bestDist){ bestDist = d; nearestIdx = i; }
+  });
+  activateTab(dockTabs[nearestIdx].dataset.view, false);
+}
+dockBead.addEventListener("pointerup", finishBeadDrag);
+dockBead.addEventListener("pointercancel", finishBeadDrag);
+
+window.addEventListener("resize", () => {
+  const idx = Math.max(0, dockTabs.findIndex(t => t.dataset.view === activeTab));
+  const { centers } = getDockMetrics();
+  if(centers[idx]){
+    meniscus.x = centers[idx];
+    meniscus.targetX = centers[idx];
+    meniscus.vx = 0;
+    drawMeniscus(meniscus.x, 0);
+  }
+});
+// Position meniscus immediately on first paint
+requestAnimationFrame(() => activateTab(activeTab, true));
 
 async function boot(){
   await Promise.all([loadCoreData(), loadAdminData()]);
