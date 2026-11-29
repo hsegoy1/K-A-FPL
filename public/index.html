@@ -642,31 +642,147 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 /* ---------- Floating Controls, Admin, Onboarding, Sheet, Intro, Toast ---------- */
 .npt-clock{font-family:var(--font-m);font-size:11px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px;}
 .npt-clock b{color:var(--text);}
-/* ---------- Animated Grim Reaper Deadline Loader ---------- */
-.deadline-banner{margin-top:12px;background:rgba(23,15,38,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,77,109,.32);border-radius:14px;padding:10px 14px 10px;position:relative;overflow:hidden;}
-.deadline-banner.is-urgent{border-color:rgba(255,46,146,.72);box-shadow:0 0 18px rgba(255,46,146,.18);}
-.deadline-banner.is-locked{border-color:rgba(255,210,63,.45);}
-.dl-scene{position:relative;height:44px;margin-bottom:6px;display:flex;align-items:flex-end;}
+/* ---------- Animated Grim Reaper Deadline Loader (5-Stage Cartoon Panic Escalation) ---------- */
+.deadline-banner{margin-top:12px;background:rgba(23,15,38,.74);backdrop-filter:blur(14px);border:1px solid rgba(255,77,109,.32);border-radius:14px;padding:10px 14px 10px;position:relative;overflow:hidden;transition:border-color .35s ease, box-shadow .35s ease;}
+.deadline-banner.dl-lvl-2{border-color:rgba(255,210,63,.5);}
+.deadline-banner.dl-lvl-3{border-color:rgba(255,77,109,.75);box-shadow:0 0 20px rgba(255,46,146,.22);}
+.deadline-banner.dl-lvl-4{border-color:rgba(255,46,146,.95);box-shadow:0 0 26px rgba(255,46,146,.36), inset 0 0 24px rgba(255,46,146,.12);animation:bannerDangerPulse 1.1s ease-in-out infinite;}
+.deadline-banner.is-locked{border-color:rgba(255,210,63,.5);box-shadow:0 0 18px rgba(255,210,63,.16);}
+@keyframes bannerDangerPulse{0%,100%{box-shadow:0 0 22px rgba(255,46,146,.28), inset 0 0 16px rgba(255,46,146,.1);}50%{box-shadow:0 0 32px rgba(255,46,146,.48), inset 0 0 28px rgba(255,46,146,.2);}}
+
+.dl-scene{position:relative;height:54px;margin-bottom:6px;display:flex;align-items:flex-end;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;}
+.dl-mood-chip{position:absolute;top:0;left:0;font-family:var(--font-m);font-size:8.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:8px;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.08);z-index:4;transition:all .25s ease;}
+.deadline-banner.dl-lvl-2 .dl-mood-chip{color:var(--gold);border-color:rgba(255,210,63,.35);background:rgba(255,210,63,.1);}
+.deadline-banner.dl-lvl-3 .dl-mood-chip{color:#FF6EB4;border-color:rgba(255,46,146,.45);background:rgba(255,46,146,.14);}
+.deadline-banner.dl-lvl-4 .dl-mood-chip{color:#FF4D6D;border-color:rgba(255,77,109,.75);background:rgba(255,77,109,.2);animation:chipBlink .6s ease-in-out infinite;}
+.deadline-banner.is-locked .dl-mood-chip{color:var(--gold);border-color:rgba(255,210,63,.5);background:rgba(255,210,63,.14);}
+@keyframes chipBlink{0%,100%{opacity:1;}50%{opacity:.55;}}
+
 .dl-track{position:relative;width:100%;height:9px;border-radius:99px;background:rgba(255,255,255,.11);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.55);}
 .dl-fill{height:100%;width:var(--dl-pct, 18%);border-radius:99px;background:linear-gradient(90deg,#9c0d38,#e61955 58%,#ff4d6d);box-shadow:0 0 12px rgba(255,46,146,.55);transition:width .9s cubic-bezier(.22,1,.36,1);}
-.deadline-banner.is-urgent .dl-fill{animation:dlPulse 1.4s ease-in-out infinite;}
-@keyframes dlPulse{0%,100%{filter:brightness(1);}50%{filter:brightness(1.25);}}
-.dl-reaper{position:absolute;bottom:7px;left:clamp(6px, calc(var(--dl-pct, 18%) - 24px), calc(100% - 58px));width:38px;height:38px;pointer-events:none;transition:left .9s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 0 8px rgba(255,46,146,.45));z-index:2;}
-.dl-reaper svg{width:100%;height:100%;display:block;animation:reaperCreep 2.2s ease-in-out infinite;}
-.dl-reaper .scythe-arm{transform-origin:22px 20px;animation:scytheSway 2.2s ease-in-out infinite;}
-.deadline-banner.is-urgent .dl-reaper svg{animation-duration:1.15s;}
-.deadline-banner.is-urgent .dl-reaper .scythe-arm{animation-duration:1.15s;}
-@keyframes reaperCreep{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-2.5px) rotate(3deg);}}
-@keyframes scytheSway{0%,100%{transform:rotate(-8deg);}50%{transform:rotate(14deg);}}
-.dl-worker{position:absolute;bottom:7px;right:4px;width:36px;height:36px;pointer-events:none;z-index:2;}
-.dl-worker svg{width:100%;height:100%;display:block;}
-.dl-worker .typing-arm{transform-origin:15px 19px;animation:typeFrenzy .45s ease-in-out infinite;}
-.dl-worker .sweat-drop{animation:sweatFall 1.8s ease-in infinite;opacity:0;}
-.deadline-banner.is-urgent .dl-worker .typing-arm{animation-duration:.22s;}
-.deadline-banner.is-urgent .dl-worker .sweat-drop{animation-duration:.85s;}
-.deadline-banner.is-locked .dl-worker .typing-arm{animation:none;}
-@keyframes typeFrenzy{0%,100%{transform:rotate(0deg);}50%{transform:rotate(-11deg);}}
-@keyframes sweatFall{0%{opacity:0;transform:translateY(0);}25%{opacity:1;}100%{opacity:0;transform:translateY(7px);}}
+.deadline-banner.dl-lvl-3 .dl-fill,.deadline-banner.dl-lvl-4 .dl-fill{animation:dlPulse 1s ease-in-out infinite;}
+@keyframes dlPulse{0%,100%{filter:brightness(1);}50%{filter:brightness(1.3);}}
+
+/* ----- Reaper / Monster ----- */
+.dl-reaper{position:absolute;bottom:7px;left:clamp(4px, calc(var(--dl-pct, 18%) - 26px), calc(100% - 62px));width:44px;height:44px;pointer-events:none;transition:left .9s cubic-bezier(.22,1,.36,1), transform .4s ease, filter .4s ease;filter:drop-shadow(0 0 7px rgba(255,46,146,.4));z-index:3;transform-origin:bottom center;}
+.dl-reaper svg{width:100%;height:100%;display:block;overflow:visible;}
+.dl-reaper .reaper-body{transform-origin:22px 40px;animation:reaperStroll 2.4s ease-in-out infinite;}
+.dl-reaper .scythe-arm{transform-origin:22px 23px;animation:scytheLazy 2.4s ease-in-out infinite;}
+.dl-reaper .reaper-brows,.dl-reaper .reaper-vein,.dl-reaper .reaper-speed,.dl-reaper .reaper-aura,.dl-reaper .scythe-glint{opacity:0;transition:opacity .25s ease;}
+
+/* Level 2: Leaning in, menacing */
+.deadline-banner.dl-lvl-2 .dl-reaper{filter:drop-shadow(0 0 10px rgba(255,46,146,.62));}
+.deadline-banner.dl-lvl-2 .dl-reaper .reaper-body{animation:reaperStalk 1.35s ease-in-out infinite;}
+.deadline-banner.dl-lvl-2 .dl-reaper .scythe-arm{animation:scytheThreat 1.35s ease-in-out infinite;}
+.deadline-banner.dl-lvl-2 .dl-reaper .reaper-brows{opacity:.85;}
+
+/* Level 3: Aggressive cartoon chase! Angry brows, red aura, speed lines, overhead slash */
+.deadline-banner.dl-lvl-3 .dl-reaper{transform:scale(1.09);filter:drop-shadow(0 0 14px rgba(255,46,146,.85));}
+.deadline-banner.dl-lvl-3 .dl-reaper .reaper-body{animation:reaperLunge .78s ease-in-out infinite;}
+.deadline-banner.dl-lvl-3 .dl-reaper .scythe-arm{animation:scytheChop .78s cubic-bezier(.4,0,.2,1) infinite;}
+.deadline-banner.dl-lvl-3 .dl-reaper .reaper-brows,.deadline-banner.dl-lvl-3 .dl-reaper .reaper-aura,.deadline-banner.dl-lvl-3 .dl-reaper .reaper-speed{opacity:1;}
+.deadline-banner.dl-lvl-3 .dl-reaper .reaper-speed{animation:speedStreak .55s linear infinite;}
+.deadline-banner.dl-lvl-3 .dl-reaper .reaper-eye{fill:#FFD23F;}
+
+/* Level 4: FULL CARTOON BERSERK MODE (< 4h left) */
+.deadline-banner.dl-lvl-4 .dl-reaper{transform:scale(1.2);filter:drop-shadow(0 0 18px rgba(255,46,146,1)) drop-shadow(0 0 8px rgba(255,210,63,.7));}
+.deadline-banner.dl-lvl-4 .dl-reaper .reaper-body{animation:reaperBerserk .44s ease-in-out infinite;}
+.deadline-banner.dl-lvl-4 .dl-reaper .scythe-arm{animation:scytheBerserk .44s cubic-bezier(.35,0,.15,1) infinite;}
+.deadline-banner.dl-lvl-4 .dl-reaper .reaper-brows,.deadline-banner.dl-lvl-4 .dl-reaper .reaper-aura,.deadline-banner.dl-lvl-4 .dl-reaper .reaper-speed,.deadline-banner.dl-lvl-4 .dl-reaper .reaper-vein,.deadline-banner.dl-lvl-4 .dl-reaper .scythe-glint{opacity:1;}
+.deadline-banner.dl-lvl-4 .dl-reaper .reaper-vein{transform-box:fill-box;transform-origin:center;animation:veinThrob .38s ease-in-out infinite;}
+.deadline-banner.dl-lvl-4 .dl-reaper .reaper-speed{animation:speedStreak .32s linear infinite;}
+.deadline-banner.dl-lvl-4 .dl-reaper .reaper-eye{fill:#FFD23F;animation:eyeFlare .35s ease-in-out infinite;}
+
+/* Locked: Reaper standing over desk triumphantly */
+.deadline-banner.is-locked .dl-reaper{left:calc(100% - 66px);transform:scale(1.12);}
+.deadline-banner.is-locked .dl-reaper .reaper-body{animation:reaperStroll 2.2s ease-in-out infinite;}
+.deadline-banner.is-locked .dl-reaper .scythe-arm{animation:none;transform:rotate(18deg);}
+.deadline-banner.is-locked .dl-reaper .reaper-brows{opacity:1;}
+.deadline-banner.is-locked .dl-reaper .reaper-eye{fill:#FFD23F;}
+
+@keyframes reaperStroll{0%,100%{transform:translateY(0) rotate(-1.5deg);}50%{transform:translateY(-2px) rotate(2deg);}}
+@keyframes reaperStalk{0%,100%{transform:translateY(0) rotate(3deg);}50%{transform:translateY(-3.5px) rotate(8deg);}}
+@keyframes reaperLunge{0%,100%{transform:translate(0,0) rotate(6deg);}45%{transform:translate(4px,-4px) rotate(14deg);}75%{transform:translate(-1px,-1px) rotate(4deg);}}
+@keyframes reaperBerserk{0%,100%{transform:translate(0,0) rotate(8deg) scaleX(1);}40%{transform:translate(5px,-5px) rotate(18deg) scaleX(1.06);}75%{transform:translate(-1px,0) rotate(5deg) scaleX(.97);}}
+@keyframes scytheLazy{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(8deg);}}
+@keyframes scytheThreat{0%,100%{transform:rotate(-16deg);}50%{transform:rotate(18deg);}}
+@keyframes scytheChop{0%,100%{transform:rotate(-26deg);}55%{transform:rotate(32deg);}}
+@keyframes scytheBerserk{0%,100%{transform:rotate(-34deg);}50%{transform:rotate(42deg);}}
+@keyframes veinThrob{0%,100%{transform:scale(.85);}50%{transform:scale(1.3);}}
+@keyframes speedStreak{0%{opacity:.95;transform:translateX(0);}100%{opacity:0;transform:translateX(-10px);}}
+@keyframes eyeFlare{0%,100%{filter:brightness(1);}50%{filter:brightness(1.7);}}
+
+/* ----- Panicking Computer Worker ----- */
+.dl-worker{position:absolute;bottom:7px;right:4px;width:44px;height:44px;pointer-events:none;z-index:2;}
+.dl-worker svg{width:100%;height:100%;display:block;overflow:visible;}
+.dl-worker .worker-live{transform-origin:18px 34px;}
+.dl-worker .typing-arm{transform-origin:15px 22px;animation:typeCalm .62s ease-in-out infinite;}
+.dl-worker .typing-arm-2{transform-origin:15px 23px;opacity:0;}
+.dl-worker .sweat-drop{opacity:0;}
+.dl-worker .sweat-drop.s1{animation:sweatArc1 2.7s ease-in infinite;}
+.dl-worker .panic-mark,.dl-worker .panic-mark-2,.dl-worker .panic-hair,.dl-worker .key-spark,.dl-worker .laptop-smoke,.dl-worker .worker-ko{opacity:0;}
+.dl-worker .laptop-screen{transition:stroke .3s ease, fill .3s ease;}
+
+/* Level 2: Nervous glance + faster typing + 2 sweat drops + subtle ! */
+.deadline-banner.dl-lvl-2 .dl-worker .typing-arm{animation:typeFast .3s ease-in-out infinite;}
+.deadline-banner.dl-lvl-2 .dl-worker .worker-head{transform-origin:16px 17px;animation:nervousGlance 2.6s ease-in-out infinite;}
+.deadline-banner.dl-lvl-2 .dl-worker .sweat-drop.s1{animation:sweatArc1 1.3s ease-in infinite;}
+.deadline-banner.dl-lvl-2 .dl-worker .sweat-drop.s2{animation:sweatArc2 1.3s ease-in .65s infinite;}
+.deadline-banner.dl-lvl-2 .dl-worker .panic-mark{animation:panicPop 2.6s ease-in-out infinite;}
+
+/* Level 3: Panicking! Trembling, furious double-arm typing, 3 sweat drops, keycaps popping, ! flashing */
+.deadline-banner.dl-lvl-3 .dl-worker .worker-live{animation:workerTremble .24s linear infinite;}
+.deadline-banner.dl-lvl-3 .dl-worker .typing-arm{animation:typeFrenzy .15s ease-in-out infinite;}
+.deadline-banner.dl-lvl-3 .dl-worker .typing-arm-2{opacity:.85;animation:typeFrenzy .15s ease-in-out .075s infinite;}
+.deadline-banner.dl-lvl-3 .dl-worker .sweat-drop.s1{animation:sweatArc1 .78s ease-out infinite;}
+.deadline-banner.dl-lvl-3 .dl-worker .sweat-drop.s2{animation:sweatArc2 .78s ease-out .26s infinite;}
+.deadline-banner.dl-lvl-3 .dl-worker .sweat-drop.s3{animation:sweatArc3 .78s ease-out .52s infinite;}
+.deadline-banner.dl-lvl-3 .dl-worker .panic-mark{opacity:1;animation:panicBounce .55s ease-in-out infinite;}
+.deadline-banner.dl-lvl-3 .dl-worker .key-spark.k1{animation:keyFly1 .65s ease-out infinite;}
+.deadline-banner.dl-lvl-3 .dl-worker .laptop-screen{stroke:#FFD23F;}
+
+/* Level 4: FULL CARTOON MELTDOWN! Warp-speed typing, hair standing up, 4-drop sweat fountain, smoking laptop, !! */
+.deadline-banner.dl-lvl-4 .dl-worker .worker-live{animation:workerShakeHard .12s linear infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .typing-arm{animation:typeWarp .09s ease-in-out infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .typing-arm-2{opacity:1;animation:typeWarp .09s ease-in-out .045s infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .sweat-drop.s1{animation:sweatArc1 .52s ease-out infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .sweat-drop.s2{animation:sweatArc2 .52s ease-out .13s infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .sweat-drop.s3{animation:sweatArc3 .52s ease-out .26s infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .sweat-drop.s4{animation:sweatArc4 .52s ease-out .39s infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .panic-hair{opacity:1;animation:hairBuzz .16s linear infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .panic-mark,.deadline-banner.dl-lvl-4 .dl-worker .panic-mark-2{opacity:1;animation:panicBounce .34s ease-in-out infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .key-spark.k1{animation:keyFly1 .42s ease-out infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .key-spark.k2{animation:keyFly2 .42s ease-out .21s infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .laptop-smoke.sm1{animation:lapSmoke 1s ease-out infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .laptop-smoke.sm2{animation:lapSmoke 1s ease-out .5s infinite;}
+.deadline-banner.dl-lvl-4 .dl-worker .laptop-screen{stroke:#FF4D6D;fill:#3D1228;animation:screenFlicker .25s linear infinite;}
+
+/* Locked: Knocked out slumped on desk with cartoon floating ghost soul! */
+.deadline-banner.is-locked .dl-worker .worker-live{opacity:0;}
+.deadline-banner.is-locked .dl-worker .worker-ko{opacity:1;}
+.deadline-banner.is-locked .dl-worker .ko-soul{animation:soulFloat 2.2s ease-in-out infinite;}
+.deadline-banner.is-locked .dl-worker .laptop-screen{stroke:#FF4D6D;fill:#2A0F1D;}
+
+@keyframes typeCalm{0%,100%{transform:rotate(0deg);}50%{transform:rotate(-7deg);}}
+@keyframes typeFast{0%,100%{transform:rotate(2deg);}50%{transform:rotate(-13deg);}}
+@keyframes typeFrenzy{0%,100%{transform:rotate(5deg);}50%{transform:rotate(-18deg);}}
+@keyframes typeWarp{0%,100%{transform:rotate(9deg);}50%{transform:rotate(-24deg);}}
+@keyframes nervousGlance{0%,62%,100%{transform:translateX(0) rotate(0deg);}72%,88%{transform:translateX(-2px) rotate(-14deg);}}
+@keyframes workerTremble{0%,100%{transform:translate(0,0);}25%{transform:translate(-.8px,-.5px);}50%{transform:translate(.8px,.4px);}75%{transform:translate(-.6px,.5px);}}
+@keyframes workerShakeHard{0%,100%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(-1.5px,-1px) rotate(-2deg);}50%{transform:translate(1.5px,.8px) rotate(2deg);}75%{transform:translate(-1.2px,1px) rotate(-1.5deg);}}
+@keyframes hairBuzz{0%,100%{transform:translateY(0);}50%{transform:translateY(-1.3px);}}
+@keyframes sweatArc1{0%{opacity:0;transform:translate(0,0) scale(.6);}20%{opacity:1;}100%{opacity:0;transform:translate(-9px,7px) scale(1);}}
+@keyframes sweatArc2{0%{opacity:0;transform:translate(0,0) scale(.5);}20%{opacity:1;}100%{opacity:0;transform:translate(-11px,-5px) scale(.95);}}
+@keyframes sweatArc3{0%{opacity:0;transform:translate(0,0) scale(.5);}20%{opacity:1;}100%{opacity:0;transform:translate(-4px,-10px) scale(.9);}}
+@keyframes sweatArc4{0%{opacity:0;transform:translate(0,0) scale(.5);}20%{opacity:1;}100%{opacity:0;transform:translate(4px,-9px) scale(.9);}}
+@keyframes panicPop{0%,62%,100%{opacity:0;transform:translateY(2px) scale(.6);}74%,86%{opacity:1;transform:translateY(-1px) scale(1.05);}}
+@keyframes panicBounce{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-3px) scale(1.18);}}
+@keyframes keyFly1{0%{opacity:0;transform:translate(0,0) rotate(0deg);}20%{opacity:1;}100%{opacity:0;transform:translate(-7px,-12px) rotate(-35deg);}}
+@keyframes keyFly2{0%{opacity:0;transform:translate(0,0) rotate(0deg);}20%{opacity:1;}100%{opacity:0;transform:translate(6px,-13px) rotate(40deg);}}
+@keyframes lapSmoke{0%{opacity:0;transform:translate(0,0) scale(.5);}30%{opacity:.75;}100%{opacity:0;transform:translate(3px,-13px) scale(1.5);}}
+@keyframes screenFlicker{0%,100%{opacity:1;}50%{opacity:.6;}}
+@keyframes soulFloat{0%,100%{transform:translateY(0);opacity:.85;}50%{transform:translateY(-6px);opacity:.45;}}
+
 .dl-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--font-m);font-size:11.5px;color:var(--gold);}
 .dl-caption .dl-npt{font-size:10.5px;color:var(--muted);}
 .admin-gear{position:fixed;top:12px;left:12px;z-index:40;width:34px;height:34px;border-radius:50%;background:rgba(23,15,38,.65);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;}
@@ -794,18 +910,33 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 .toast{position:fixed;bottom:106px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(23,15,38,.92);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:11px 16px;font-size:12.5px;z-index:200;opacity:0;transition:all .3s ease;max-width:88vw;text-align:center;pointer-events:none;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
-/* ---------- 1. Autopsy ECG Heartbeat Flatline ---------- */
-.autopsy-ecg-wrap{margin:12px 0 4px;padding:6px 10px;border-radius:10px;background:rgba(10,5,18,.72);border:1px solid rgba(255,77,109,.24);position:relative;overflow:hidden;}
+/* ---------- 1. Autopsy FPL Pulse Monitor (Hope -> Panic -> Flatline) ---------- */
+.autopsy-ecg-wrap{margin:12px 0 6px;padding:8px 10px 7px;border-radius:11px;background:rgba(9,5,18,.82);border:1px solid rgba(255,77,109,.28);position:relative;overflow:hidden;}
 .autopsy-ecg-wrap::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,77,109,.06) 1px, transparent 1px),linear-gradient(90deg, rgba(255,77,109,.06) 1px, transparent 1px);background-size:14px 14px;pointer-events:none;}
-.autopsy-ecg-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-m);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:2px;position:relative;z-index:1;}
-.autopsy-ecg-bpm{display:inline-flex;align-items:center;gap:4px;}
-.autopsy-ecg-dot{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);animation:ecgDotDie 3.4s linear infinite;}
-@keyframes ecgDotDie{0%,44%{opacity:1;transform:scale(1.25);}46%,100%{opacity:.28;transform:scale(.8);}}
-.autopsy-ecg-svg{display:block;width:100%;height:34px;position:relative;z-index:1;overflow:visible;}
-.ecg-base{fill:none;stroke:rgba(255,77,109,.18);stroke-width:1.4;}
-.ecg-glow{fill:none;stroke:#FF4D6D;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.45;filter:blur(2px);stroke-dasharray:26 100;stroke-dashoffset:100;animation:ecgSweep 3.4s linear infinite;}
-.ecg-beam{fill:none;stroke:#FF85A1;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:26 100;stroke-dashoffset:100;animation:ecgSweep 3.4s linear infinite;}
-@keyframes ecgSweep{0%{stroke-dashoffset:100;opacity:0;}8%{opacity:1;}88%{opacity:1;}100%{stroke-dashoffset:-28;opacity:.15;}}
+.autopsy-ecg-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-m);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;position:relative;z-index:1;}
+.autopsy-ecg-bpm{position:relative;display:inline-flex;align-items:center;gap:5px;min-width:104px;justify-content:flex-end;height:14px;}
+.autopsy-ecg-dot{width:6px;height:6px;border-radius:50%;animation:ecgDotState 4.8s linear infinite;}
+@keyframes ecgDotState{0%,30%{background:#39FF88;box-shadow:0 0 8px #39FF88;transform:scale(1.1);}31%,58%{background:#FFD23F;box-shadow:0 0 9px #FFD23F;transform:scale(1.3);}59%,100%{background:#FF4D6D;box-shadow:0 0 6px #FF4D6D;opacity:.45;transform:scale(.85);}}
+.ecg-bpm-txt{position:absolute;right:12px;top:0;font-weight:700;white-space:nowrap;opacity:0;}
+.ecg-bpm-txt.b1{color:var(--green);animation:bpmStage1 4.8s linear infinite;}
+.ecg-bpm-txt.b2{color:var(--gold);animation:bpmStage2 4.8s linear infinite;}
+.ecg-bpm-txt.b3{color:var(--red);animation:bpmStage3 4.8s linear infinite;}
+@keyframes bpmStage1{0%,29%{opacity:1;}30%,100%{opacity:0;}}
+@keyframes bpmStage2{0%,29%{opacity:0;}30%,57%{opacity:1;}58%,100%{opacity:0;}}
+@keyframes bpmStage3{0%,57%{opacity:0;}58%,100%{opacity:1;}}
+.autopsy-ecg-svg{display:block;width:100%;height:38px;position:relative;z-index:1;overflow:visible;}
+.ecg-base{fill:none;stroke:rgba(255,255,255,.12);stroke-width:1.3;}
+.ecg-glow{fill:none;stroke:url(#ecgGrad);stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;opacity:.45;filter:blur(2px);stroke-dasharray:30 100;stroke-dashoffset:100;animation:ecgSweep 4.8s linear infinite;}
+.ecg-beam{fill:none;stroke:url(#ecgGrad);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30 100;stroke-dashoffset:100;animation:ecgSweep 4.8s linear infinite;}
+@keyframes ecgSweep{0%{stroke-dashoffset:100;opacity:.1;}6%{opacity:1;}92%{opacity:1;}100%{stroke-dashoffset:-30;opacity:.1;}}
+.autopsy-ecg-stages{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px;position:relative;z-index:1;font-family:var(--font-m);font-size:8.5px;text-align:center;}
+.ecg-st{padding:2px 4px;border-radius:6px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);color:var(--muted);}
+.ecg-st.s1{animation:stLit1 4.8s linear infinite;}
+.ecg-st.s2{animation:stLit2 4.8s linear infinite;}
+.ecg-st.s3{animation:stLit3 4.8s linear infinite;}
+@keyframes stLit1{0%,29%{color:#39FF88;border-color:rgba(57,255,136,.45);background:rgba(57,255,136,.1);}30%,100%{color:var(--muted);border-color:rgba(255,255,255,.05);background:rgba(255,255,255,.03);}}
+@keyframes stLit2{0%,29%{color:var(--muted);border-color:rgba(255,255,255,.05);background:rgba(255,255,255,.03);}30%,57%{color:#FFD23F;border-color:rgba(255,210,63,.45);background:rgba(255,210,63,.1);}58%,100%{color:var(--muted);border-color:rgba(255,255,255,.05);background:rgba(255,255,255,.03);}}
+@keyframes stLit3{0%,57%{color:var(--muted);border-color:rgba(255,255,255,.05);background:rgba(255,255,255,.03);}58%,100%{color:#FF4D6D;border-color:rgba(255,77,109,.5);background:rgba(255,77,109,.12);}}
 
 /* ---------- 2. Weather-Alive Fixtures ---------- */
 .fx-weather{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:12px;vertical-align:middle;}
@@ -855,15 +986,53 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 .dugout-mgr-head{animation:mgrLookAway 3.2s ease-in-out infinite;transform-origin:240px 20px;}
 @keyframes mgrLookAway{0%,100%{transform:rotate(0deg);}50%{transform:rotate(6deg);}}
 
-/* ---------- 5. Tug-of-War (Closest Race & Smart H2H Rival) ---------- */
-.tug-scene{margin:8px 0 4px;border-radius:12px;background:linear-gradient(180deg, rgba(13,7,21,.65), rgba(23,15,38,.45));border:1px solid rgba(48,31,69,.85);padding:4px 6px;overflow:hidden;}
-.tug-scene svg{width:100%;height:58px;display:block;}
-.tug-rig{animation:tugHeave 1.8s ease-in-out infinite;}
-@keyframes tugHeave{0%,100%{transform:translateX(-3.5px);}50%{transform:translateX(3.5px);}}
+/* ---------- 5. Realistic Tug-of-War (Leaning Pullers, Bracing Legs & Kicked-Up Foot Dust) ---------- */
+.tug-scene{margin:10px 0 6px;border-radius:12px;background:linear-gradient(180deg, rgba(12,6,22,.8), rgba(24,14,42,.55));border:1px solid rgba(48,31,69,.9);padding:5px 6px 4px;overflow:hidden;position:relative;}
+.tug-scene svg{width:100%;height:78px;display:block;overflow:visible;}
+.tug-rig{animation:tugHeave 1.7s ease-in-out infinite;}
+@keyframes tugHeave{0%,100%{transform:translateX(-5.5px);}50%{transform:translateX(5.5px);}}
+.tug-torso-l{transform-origin:66px 46px;animation:torsoLeanL 1.7s ease-in-out infinite;}
+.tug-torso-r{transform-origin:274px 46px;animation:torsoLeanR 1.7s ease-in-out infinite;}
+@keyframes torsoLeanL{0%,100%{transform:rotate(-13deg);}50%{transform:rotate(4deg);}}
+@keyframes torsoLeanR{0%,100%{transform:rotate(-4deg);}50%{transform:rotate(13deg);}}
+.tug-leg-l1{transform-origin:66px 46px;animation:legBraceL 1.7s ease-in-out infinite;}
+.tug-leg-l2{transform-origin:66px 46px;animation:legStepL 1.7s ease-in-out infinite;}
+.tug-leg-r1{transform-origin:274px 46px;animation:legBraceR 1.7s ease-in-out infinite;}
+.tug-leg-r2{transform-origin:274px 46px;animation:legStepR 1.7s ease-in-out infinite;}
+@keyframes legBraceL{0%,100%{transform:rotate(8deg) translateY(0);}50%{transform:rotate(-4deg) translateY(-1px);}}
+@keyframes legStepL{0%,100%{transform:rotate(-6deg);}35%{transform:rotate(10deg) translateY(-2.5px);}65%{transform:rotate(4deg);}}
+@keyframes legBraceR{0%,100%{transform:rotate(4deg) translateY(-1px);}50%{transform:rotate(-8deg) translateY(0);}}
+@keyframes legStepR{0%,100%{transform:rotate(-4deg);}50%{transform:rotate(6deg);}80%{transform:rotate(-10deg) translateY(-2.5px);}}
+.tug-effort-l{animation:effortPopL 1.7s ease-out infinite;}
+.tug-effort-r{animation:effortPopR 1.7s ease-out infinite;}
+@keyframes effortPopL{0%,22%{opacity:1;transform:translate(0,0) scale(1);}45%,100%{opacity:0;transform:translate(-5px,-4px) scale(.6);}}
+@keyframes effortPopR{0%,45%{opacity:0;transform:translate(0,0) scale(.6);}55%,75%{opacity:1;transform:translate(0,0) scale(1);}100%{opacity:0;transform:translate(5px,-4px) scale(.6);}}
+.tug-dust-l{transform-box:fill-box;transform-origin:center;opacity:0;}
+.tug-dust-l.d1{animation:dustKickL 1.7s ease-out 0s infinite;}
+.tug-dust-l.d2{animation:dustKickL 1.7s ease-out .18s infinite;}
+.tug-dust-l.d3{animation:dustKickL 1.7s ease-out .34s infinite;}
+.tug-peb-l{opacity:0;animation:pebbleArcL 1.7s ease-out .06s infinite;}
+.tug-peb-l.p2{animation-delay:.22s;}
+@keyframes dustKickL{0%{opacity:0;transform:translate(0,0) scale(.35);}18%{opacity:.78;transform:translate(-6px,-4px) scale(.95);}55%{opacity:.35;transform:translate(-18px,-12px) scale(1.65);}100%{opacity:0;transform:translate(-26px,-16px) scale(2.1);}}
+@keyframes pebbleArcL{0%{opacity:0;transform:translate(0,0);}16%{opacity:1;transform:translate(-8px,-9px);}45%{opacity:0;transform:translate(-18px,2px);}100%{opacity:0;}}
+.tug-dust-r{transform-box:fill-box;transform-origin:center;opacity:0;}
+.tug-dust-r.d1{animation:dustKickR 1.7s ease-out .85s infinite;}
+.tug-dust-r.d2{animation:dustKickR 1.7s ease-out 1.03s infinite;}
+.tug-dust-r.d3{animation:dustKickR 1.7s ease-out 1.19s infinite;}
+.tug-peb-r{opacity:0;animation:pebbleArcR 1.7s ease-out .9s infinite;}
+.tug-peb-r.p2{animation-delay:1.08s;}
+@keyframes dustKickR{0%{opacity:0;transform:translate(0,0) scale(.35);}18%{opacity:.78;transform:translate(6px,-4px) scale(.95);}55%{opacity:.35;transform:translate(18px,-12px) scale(1.65);}100%{opacity:0;transform:translate(26px,-16px) scale(2.1);}}
+@keyframes pebbleArcR{0%{opacity:0;transform:translate(0,0);}16%{opacity:1;transform:translate(8px,-9px);}45%{opacity:0;transform:translate(18px,2px);}100%{opacity:0;}}
+.tug-flag{transform-origin:top center;animation:flagFlutter .65s ease-in-out infinite;}
+@keyframes flagFlutter{0%,100%{transform:skewX(-10deg);}50%{transform:skewX(12deg);}}
 .tug-spark{transform-box:fill-box;transform-origin:center;animation:sparkPop .9s ease-out infinite;}
 .tug-spark.s2{animation-delay:.3s;}
 .tug-spark.s3{animation-delay:.6s;}
-@keyframes sparkPop{0%{opacity:0;transform:scale(.3) translateY(0);}30%{opacity:1;}100%{opacity:0;transform:scale(1.2) translateY(-9px);}}
+@keyframes sparkPop{0%{opacity:0;transform:scale(.3) translateY(0);}30%{opacity:1;}100%{opacity:0;transform:scale(1.2) translateY(-10px);}}
+.tug-foot-labels{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-m);font-size:9px;padding:0 6px 2px;color:var(--muted);}
+.tug-foot-labels .tl-a{color:#FF6EB4;font-weight:700;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tug-foot-labels .tl-b{color:#5EEFFF;font-weight:700;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;}
+.tug-foot-labels .tl-mid{color:var(--gold);font-size:8.5px;letter-spacing:.04em;}
 
 /* ---------- 6. What-If FLIP Table + Time-Warp Scanline ---------- */
 .wi-table-wrap{position:relative;overflow:hidden;border-radius:10px;}
@@ -922,6 +1091,96 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 @keyframes smokePuff{0%{opacity:.85;transform:translate(0,0) scale(.6);}100%{opacity:0;transform:translate(-8px,4px) scale(1.5);}}
 .mir-rocket.r-miracle .rkt-body{animation:rocketChute 2.4s ease-in-out infinite;transform-origin:17px 8px;}
 @keyframes rocketChute{0%,100%{transform:translateY(-1px) rotate(-9deg);}50%{transform:translateY(2.5px) rotate(9deg);}}
+
+
+/* ---------- 10. My Season Dossier Living Animations ---------- */
+.dossier-hero-av{position:relative;width:46px;height:46px;flex-shrink:0;}
+.dossier-hero-av::after{content:'';position:absolute;inset:-3px;border-radius:13px;background:conic-gradient(from 0deg, var(--accent1), var(--accent2), var(--gold), var(--accent1));z-index:-1;opacity:.65;animation:crestAuraSpin 5s linear infinite;}
+@keyframes crestAuraSpin{to{transform:rotate(360deg);}}
+.dossier-section{animation:dossierCardIn .36s cubic-bezier(.22,1,.36,1) both;}
+.dossier-section:nth-of-type(2){animation-delay:.04s;}
+.dossier-section:nth-of-type(3){animation-delay:.08s;}
+.dossier-section:nth-of-type(4){animation-delay:.12s;}
+.dossier-section:nth-of-type(5){animation-delay:.16s;}
+.dossier-section:nth-of-type(6){animation-delay:.20s;}
+@keyframes dossierCardIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* 10a. Manager DNA Double Helix */
+.dna-hero-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;}
+.dna-helix-box{width:92px;height:66px;flex-shrink:0;border-radius:10px;background:rgba(13,7,21,.65);border:1px solid rgba(0,229,255,.22);padding:3px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.dna-helix-svg{width:100%;height:100%;display:block;}
+.dna-rung{animation:dnaTwist 2.2s ease-in-out infinite;}
+.dna-rung.r1{animation-delay:0s;}
+.dna-rung.r2{animation-delay:-.35s;}
+.dna-rung.r3{animation-delay:-.70s;}
+.dna-rung.r4{animation-delay:-1.05s;}
+.dna-rung.r5{animation-delay:-1.40s;}
+.dna-rung.r6{animation-delay:-1.75s;}
+@keyframes dnaTwist{0%,100%{transform:scaleX(1);opacity:1;}50%{transform:scaleX(.22);opacity:.45;}}
+.dna-bar-fill,.fpliq-bar-fill{transform-origin:left center;animation:barGrowIn .75s cubic-bezier(.22,1,.36,1) both;}
+@keyframes barGrowIn{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+.evolution-step{animation:evoPulse 3.6s ease-in-out infinite;}
+.evolution-step:nth-of-type(2){animation-delay:.45s;}
+.evolution-step:nth-of-type(3){animation-delay:.9s;}
+.evolution-step:nth-of-type(4){animation-delay:1.35s;}
+@keyframes evoPulse{0%,100%{border-color:var(--line);}50%{border-color:rgba(0,229,255,.5);}}
+
+/* 10b. FPL IQ Synaptic Gauge + Brain Mood */
+.iq-hero-stage{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 10px;padding:8px;border-radius:12px;background:rgba(13,7,21,.55);border:1px solid rgba(48,31,69,.8);}
+.iq-ring-wrap{position:relative;width:82px;height:82px;flex-shrink:0;}
+.iq-ring-svg{width:100%;height:100%;transform:rotate(-90deg);}
+.iq-ring-track{fill:none;stroke:rgba(255,255,255,.09);stroke-width:6;}
+.iq-ring-prog{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:213.6;stroke-dashoffset:213.6;animation:iqArcFill 1.05s cubic-bezier(.22,1,.36,1) .1s forwards;}
+@keyframes iqArcFill{to{stroke-dashoffset:var(--iq-off, 60);}}
+.iq-ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.iq-ring-num b{font-family:var(--font-d);font-size:24px;font-weight:800;line-height:1;}
+.iq-ring-num span{font-family:var(--font-m);font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+.iq-brain-box{width:72px;height:66px;flex-shrink:0;}
+.iq-brain-svg{width:100%;height:100%;display:block;overflow:visible;}
+.brain-spark{transform-box:fill-box;transform-origin:center;animation:synapseFire 1.3s ease-in-out infinite;}
+.brain-spark.s2{animation-delay:.4s;}
+.brain-spark.s3{animation-delay:.8s;}
+@keyframes synapseFire{0%,100%{opacity:.2;transform:scale(.6);}50%{opacity:1;transform:scale(1.35);}}
+.brain-gear{transform-box:fill-box;transform-origin:center;animation:gearSpin 4.5s linear infinite;}
+@keyframes gearSpin{to{transform:rotate(360deg);}}
+.brain-smoke{animation:brainPuff 1.8s ease-out infinite;opacity:0;}
+.brain-smoke.s2{animation-delay:.85s;}
+@keyframes brainPuff{0%{opacity:0;transform:translate(0,2px) scale(.5);}30%{opacity:.8;}100%{opacity:0;transform:translate(5px,-14px) scale(1.5);}}
+.brain-qmark{animation:qBob 1.5s ease-in-out infinite;transform-origin:center;}
+@keyframes qBob{0%,100%{transform:translateY(0) rotate(-6deg);}50%{transform:translateY(-4px) rotate(6deg);}}
+
+/* 10c. Trophy Shelf Badges & Empty Cobweb Shelf */
+.achievement-badge{position:relative;overflow:hidden;transition:transform .2s ease, border-color .2s ease;}
+.achievement-badge:hover{transform:translateY(-2px);border-color:rgba(255,210,63,.55);}
+.achievement-badge::after{content:'';position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(105deg, transparent, rgba(255,255,255,.22), transparent);animation:badgeSheen 4.2s ease-in-out infinite;pointer-events:none;}
+.achievement-badge:nth-of-type(2n)::after{animation-delay:1.1s;}
+.achievement-badge:nth-of-type(3n)::after{animation-delay:2.2s;}
+@keyframes badgeSheen{0%,72%{left:-120%;}100%{left:160%;}}
+.empty-trophy-shelf{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;background:rgba(13,7,21,.55);border:1px dashed var(--line);}
+.empty-shelf-svg{width:66px;height:44px;flex-shrink:0;overflow:visible;}
+.shelf-spider{animation:spiderDrop 3.4s ease-in-out infinite;transform-origin:48px 4px;}
+@keyframes spiderDrop{0%,100%{transform:translateY(0);}50%{transform:translateY(7px);}}
+
+/* 10d. Transfers & Regrets — Haunted Ghost Exit */
+.regret-stage{margin:6px 0 8px;padding:6px 8px;border-radius:10px;background:linear-gradient(135deg, rgba(255,77,109,.08), rgba(13,7,21,.7));border:1px solid rgba(255,77,109,.25);overflow:hidden;}
+.regret-stage.safe{background:linear-gradient(135deg, rgba(57,255,136,.07), rgba(13,7,21,.7));border-color:rgba(57,255,136,.28);}
+.regret-stage svg{width:100%;height:54px;display:block;overflow:visible;}
+.ghost-float{animation:ghostDrift 2.4s ease-in-out infinite;}
+@keyframes ghostDrift{0%,100%{transform:translate(0,0) rotate(-3deg);}50%{transform:translate(8px,-5px) rotate(4deg);}}
+.ghost-wave{transform-origin:206px 26px;animation:ghostBye .7s ease-in-out infinite;}
+@keyframes ghostBye{0%,100%{transform:rotate(-12deg);}50%{transform:rotate(18deg);}}
+.mgr-reach{transform-origin:66px 28px;animation:reachOut 1.8s ease-in-out infinite;}
+@keyframes reachOut{0%,100%{transform:rotate(0deg);}50%{transform:rotate(-10deg);}}
+.shield-pulse{animation:shieldGlow 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+@keyframes shieldGlow{0%,100%{opacity:.75;transform:scale(1);}50%{opacity:1;transform:scale(1.08);}}
+
+/* 10e. Bingo Card Stamped Tiles & Confetti Banner */
+.bingo-cell.hit,.bingo-cell.bingo-line{animation:bingoStampPop .34s cubic-bezier(.22,1.4,.36,1) both;}
+.bingo-cell.rarity-legendary{animation:legendGlow 2.6s ease-in-out infinite;}
+@keyframes bingoStampPop{from{transform:scale(.86);opacity:.6;}to{transform:scale(1);opacity:1;}}
+@keyframes legendGlow{0%,100%{box-shadow:0 0 8px rgba(255,46,146,.25);}50%{box-shadow:0 0 15px rgba(255,46,146,.6);}}
+.bingo-banner{position:relative;overflow:hidden;}
+.bingo-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,.22) 50%, transparent 70%);animation:badgeSheen 2.8s ease-in-out infinite;pointer-events:none;}
 
 </style>
 </head>
@@ -2014,36 +2273,109 @@ function renderLeagueHeader(){
 }
 
 let deadlineDomMounted = false;
+let deadlinePreviewIdx = null;
+let deadlinePreviewTimer = null;
+const DL_PREVIEW_STAGES = [
+  { cls:"dl-lvl-1", pct:18, chip:"😌 CHILL · >48h",         preview:"Preview 1/5: Chill (tap again)" },
+  { cls:"dl-lvl-2", pct:48, chip:"😬 NERVOUS · <48h",       preview:"Preview 2/5: Nervous (tap again)" },
+  { cls:"dl-lvl-3", pct:74, chip:"😰 PANIC · <18h",         preview:"Preview 3/5: Panic (tap again)" },
+  { cls:"dl-lvl-4", pct:90, chip:"🚨 MELTDOWN · <4h",       preview:"Preview 4/5: Meltdown! (tap again)" },
+  { cls:"is-locked", pct:96, chip:"💀 CAUGHT · LOCKED",     preview:"Preview 5/5: Caught! (tap for live)" },
+];
+
 function mountDeadlineSkeleton(el){
   if(deadlineDomMounted) return;
   deadlineDomMounted = true;
   el.innerHTML = `
-    <div class="dl-scene" aria-hidden="true">
+    <div class="dl-scene" id="dl-scene" title="Tap to preview all panic stages" aria-hidden="true">
+      <span class="dl-mood-chip" id="dl-mood-chip">😌 CHILL</span>
       <div class="dl-track"><div class="dl-fill" id="dl-fill"></div></div>
       <div class="dl-reaper" id="dl-reaper">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g class="scythe-arm">
-            <path d="M23 22 L38 7" stroke="#E0D2FF" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M37 7 C43 9 45 16 42 22 C41 16 38 13 33 11 Z" fill="#FF2E92" stroke="#FFD23F" stroke-width="0.7"/>
+        <svg viewBox="0 0 52 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Cartoon speed streaks behind chasing reaper -->
+          <g class="reaper-speed">
+            <line x1="-8" y1="18" x2="5" y2="18" stroke="#FF2E92" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="-11" y1="25" x2="3" y2="25" stroke="#FFD23F" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="-6" y1="32" x2="5" y2="32" stroke="#FF4D6D" stroke-width="1.5" stroke-linecap="round"/>
           </g>
-          <path d="M18 10 C13 10 10 15 10 21 L7 40 L28 40 L25 22 C25 14 22 10 18 10 Z" fill="#C9144A"/>
-          <path d="M18 12 C14.5 12 12.5 15.5 12.5 19.5 C12.5 22.5 15 24 18 24 C21 24 23 22 23 19.5 C23 15.5 21 12 18 12 Z" fill="#120820"/>
-          <circle cx="16.3" cy="18.2" r="1.25" fill="#FF4D6D"/>
-          <circle cx="20.1" cy="18.2" r="1.25" fill="#FF4D6D"/>
-          <path d="M10 38 Q13 42 16 39 Q19 42 22 39 Q25 42 28 38" fill="#C9144A"/>
+          <g class="reaper-body">
+            <!-- Dark aggressive aura -->
+            <ellipse class="reaper-aura" cx="20" cy="27" rx="14" ry="15" fill="rgba(255,46,146,.2)"/>
+            <!-- Swinging scythe arm -->
+            <g class="scythe-arm">
+              <path d="M23 24 L40 7" stroke="#E0D2FF" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="M39 7 C46 9 48 17 44 23 C43 17 40 14 34 11 Z" fill="#FF2E92" stroke="#FFD23F" stroke-width="0.9"/>
+              <path class="scythe-glint" d="M40 9 C44 11 45 15 44 19" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
+            </g>
+            <!-- Hooded cloak -->
+            <path d="M19 10 C13 10 10 15 10 22 L7 42 L30 42 L26 23 C26 14 23 10 19 10 Z" fill="#C9144A"/>
+            <path d="M19 12 C15 12 13 16 13 20 C13 23.5 15.8 25 19 25 C22.2 25 24.5 23.5 24.5 20 C24.5 16 22.5 12 19 12 Z" fill="#120820"/>
+            <!-- Glowing eyes -->
+            <circle class="reaper-eye" cx="17" cy="19" r="1.45" fill="#FF4D6D"/>
+            <circle class="reaper-eye" cx="21.4" cy="19" r="1.45" fill="#FF4D6D"/>
+            <!-- Angry cartoon eyebrows (appear as it gets closer) -->
+            <g class="reaper-brows">
+              <line x1="14.8" y1="16.2" x2="18.6" y2="17.8" stroke="#FFD23F" stroke-width="1.3" stroke-linecap="round"/>
+              <line x1="23.4" y1="16.2" x2="19.8" y2="17.8" stroke="#FFD23F" stroke-width="1.3" stroke-linecap="round"/>
+            </g>
+            <!-- Cartoon anger vein 💢 (stage 4 berserk) -->
+            <g class="reaper-vein">
+              <path d="M10 11 L12 13 L10 15 M15 11 L13 13 L15 15" stroke="#FFD23F" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+            <path d="M9 40 Q12.5 44 16 41 Q19.5 44 23 41 Q26.5 44 30 40" fill="#C9144A"/>
+          </g>
         </svg>
       </div>
       <div class="dl-worker" id="dl-worker">
-        <svg viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="20" y="29" width="21" height="3" rx="1.2" fill="#5A457A"/>
-          <rect x="35" y="32" width="3" height="9" rx="1" fill="#463363"/>
-          <path d="M23 29 L26 21 L36 21 L34 29 Z" fill="#2A1D42" stroke="#00E5FF" stroke-width="1.2"/>
-          <circle cx="16" cy="14" r="4.2" fill="#E6DAFF"/>
-          <path d="M13 19 C11 22 11 29 14 31 L20 31 L20 40 L17 40 L16 33 L11 33 L11 40 L8 40 L8 28 C8 22 10 19 13 19 Z" fill="#B6A3DB"/>
-          <g class="typing-arm">
-            <path d="M14 21 L23 26" stroke="#E6DAFF" stroke-width="2.6" stroke-linecap="round"/>
+        <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Desk & Laptop -->
+          <rect x="21" y="32" width="23" height="3.2" rx="1.2" fill="#5A457A"/>
+          <rect x="37" y="35" width="3.2" height="9" rx="1" fill="#463363"/>
+          <path class="laptop-screen" d="M24 32 L27 23 L38 23 L36 32 Z" fill="#2A1D42" stroke="#00E5FF" stroke-width="1.3"/>
+          <!-- Laptop overheating smoke (stage 4) -->
+          <circle class="laptop-smoke sm1" cx="32" cy="21" r="2.8" fill="rgba(210,195,240,.6)"/>
+          <circle class="laptop-smoke sm2" cx="35" cy="19" r="2.2" fill="rgba(255,77,109,.55)"/>
+          <!-- Flying keycap sparks (stages 3-4) -->
+          <rect class="key-spark k1" x="25" y="29" width="2.6" height="2" rx=".5" fill="#00E5FF"/>
+          <rect class="key-spark k2" x="29" y="29" width="2.4" height="2" rx=".5" fill="#FFD23F"/>
+
+          <!-- Live panicking manager -->
+          <g class="worker-live">
+            <path d="M13 22 C11 25 11 32 14 34 L21 34 L21 43 L18 43 L17 36 L11 36 L11 43 L8 43 L8 31 C8 25 10 22 13 22 Z" fill="#B6A3DB"/>
+            <g class="worker-head">
+              <circle cx="16.5" cy="16.5" r="4.5" fill="#E6DAFF"/>
+              <!-- Cartoon hair standing on end in meltdown -->
+              <path class="panic-hair" d="M13 12.5 L11 9 M16.5 11.8 L16.5 8 M20 12.5 L22 9" stroke="#E6DAFF" stroke-width="1.3" stroke-linecap="round"/>
+            </g>
+            <!-- Double cartoon arms for blur-fast typing -->
+            <g class="typing-arm"><path d="M14.5 24 L24.5 29" stroke="#E6DAFF" stroke-width="2.7" stroke-linecap="round"/></g>
+            <g class="typing-arm-2"><path d="M15 25 L26 27.5" stroke="#CBB7F0" stroke-width="2.2" stroke-linecap="round"/></g>
+            <!-- Escalating sweat drops (1 -> 2 -> 3 -> 4 fountain!) -->
+            <path class="sweat-drop s1" d="M11 14 C11 14 9 17 11 18.2 C13 17 11 14 11 14 Z" fill="#00E5FF"/>
+            <path class="sweat-drop s2" d="M10 12 C10 12 8.2 14.6 10 15.6 C11.8 14.6 10 12 10 12 Z" fill="#7AF0FF"/>
+            <path class="sweat-drop s3" d="M14 10 C14 10 12.4 12.4 14 13.4 C15.6 12.4 14 10 14 10 Z" fill="#00E5FF"/>
+            <path class="sweat-drop s4" d="M21 11 C21 11 19.5 13.4 21 14.4 C22.5 13.4 21 11 21 11 Z" fill="#7AF0FF"/>
+            <!-- Cartoon ! and !! panic marks -->
+            <g class="panic-mark">
+              <line x1="16.5" y1="1.5" x2="16.5" y2="6.5" stroke="#FFD23F" stroke-width="1.9" stroke-linecap="round"/>
+              <circle cx="16.5" cy="9" r="1.1" fill="#FFD23F"/>
+            </g>
+            <g class="panic-mark-2">
+              <line x1="21.5" y1="2.5" x2="22.8" y2="7" stroke="#FF4D6D" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="23.4" cy="9.4" r="1.05" fill="#FF4D6D"/>
+            </g>
           </g>
-          <path class="sweat-drop" d="M10.5 11 C10.5 11 8.5 14 10.5 15.2 C12.5 14 10.5 11 10.5 11 Z" fill="#00E5FF"/>
+
+          <!-- Knocked-out manager when deadline locks -->
+          <g class="worker-ko">
+            <path d="M9 36 L11 43 M15 36 L17 43 M10 34 C12 29 18 29 22 31" stroke="#9C8CC2" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+            <circle cx="23" cy="29" r="4" fill="#CBB7F0"/>
+            <g class="ko-soul">
+              <path d="M19 11 C19 6 27 6 27 11 L27 19 Q25 17 23 19 Q21 17 19 19 Z" fill="rgba(0,229,255,.32)" stroke="#00E5FF" stroke-width="1"/>
+              <circle cx="21.5" cy="12" r=".8" fill="#00E5FF"/>
+              <circle cx="24.5" cy="12" r=".8" fill="#00E5FF"/>
+            </g>
+          </g>
         </svg>
       </div>
     </div>
@@ -2051,6 +2383,21 @@ function mountDeadlineSkeleton(el){
       <span id="dl-main-text">Loading deadline…</span>
       <span class="dl-npt" id="dl-npt-text"></span>
     </div>`;
+
+  // Tap the cartoon scene to preview all 5 escalation stages anytime (auto-returns to live after 6s)
+  document.getElementById("dl-scene").addEventListener("click", () => {
+    clearTimeout(deadlinePreviewTimer);
+    if(deadlinePreviewIdx === null) deadlinePreviewIdx = 0;
+    else if(deadlinePreviewIdx >= DL_PREVIEW_STAGES.length - 1) deadlinePreviewIdx = null;
+    else deadlinePreviewIdx++;
+    renderDeadline();
+    if(deadlinePreviewIdx !== null){
+      deadlinePreviewTimer = setTimeout(() => {
+        deadlinePreviewIdx = null;
+        renderDeadline();
+      }, 6500);
+    }
+  });
 }
 function renderDeadline(){
   const el = document.getElementById("deadline-banner");
@@ -2068,16 +2415,30 @@ function renderDeadline(){
     return;
   }
   mountDeadlineSkeleton(el);
+  const mainTxt = document.getElementById("dl-main-text");
+  const nptTxt = document.getElementById("dl-npt-text");
+  const moodChip = document.getElementById("dl-mood-chip");
+
+  // Interactive preview mode when user taps the cartoon scene
+  if(deadlinePreviewIdx !== null){
+    const st = DL_PREVIEW_STAGES[deadlinePreviewIdx];
+    el.style.setProperty("--dl-pct", `${st.pct}%`);
+    el.className = `deadline-banner ${st.cls}`;
+    moodChip.textContent = st.chip;
+    mainTxt.textContent = st.preview;
+    nptTxt.textContent = "returns to live in 6s";
+    return;
+  }
+
   const nowMs = Date.now();
   const nextMs = NEXT_DEADLINE.getTime();
   const diff = nextMs - nowMs;
   const nptStr = fmtNPT(NEXT_DEADLINE, { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
-  const mainTxt = document.getElementById("dl-main-text");
-  const nptTxt = document.getElementById("dl-npt-text");
 
   if(diff <= 0){
     el.style.setProperty("--dl-pct", "96%");
     el.className = "deadline-banner is-locked";
+    moodChip.textContent = "💀 CAUGHT · LOCKED";
     mainTxt.textContent = `🔒 Gates closed — GW${NEXT_GW || GW_COUNT + 1} is live`;
     nptTxt.textContent = `${nptStr} NPT`;
     return;
@@ -2092,7 +2453,22 @@ function renderDeadline(){
   const rawPct = ((nowMs - startMs) / span) * 100;
   const clampedPct = Math.max(10, Math.min(92, rawPct));
   el.style.setProperty("--dl-pct", `${clampedPct.toFixed(2)}%`);
-  el.className = diff < 24 * 3600000 ? "deadline-banner is-urgent" : "deadline-banner";
+
+  // Escalate cartoon panic & reaper aggression based on real hours remaining (or closeness on bar)
+  const hrsLeft = diff / 3600000;
+  let lvlCls = "dl-lvl-1", chipTxt = "😌 CHILL";
+  if(hrsLeft <= 4 || clampedPct >= 88){
+    lvlCls = "dl-lvl-4";
+    chipTxt = "🚨 MELTDOWN";
+  } else if(hrsLeft <= 18 || clampedPct >= 68){
+    lvlCls = "dl-lvl-3";
+    chipTxt = "😰 PANIC";
+  } else if(hrsLeft <= 48 || clampedPct >= 42){
+    lvlCls = "dl-lvl-2";
+    chipTxt = "😬 NERVOUS";
+  }
+  el.className = `deadline-banner ${lvlCls}`;
+  moodChip.textContent = chipTxt;
 
   const d = Math.floor(diff / 86400000);
   const h = Math.floor((diff % 86400000) / 3600000);
@@ -2924,20 +3300,42 @@ async function renderAutopsyCard(){
   const data = snap.data();
   const paragraphs = String(data.text || "").split(/\n\n+/).map(p => `<p>${escapeHtml(p)}</p>`).join("");
   const headlineHtml = data.headline ? `<div class="autopsy-headline">${escapeHtml(data.headline)}</div>` : "";
+  const ecgPath = "M 0 23 L 34 23 L 40 19 L 45 23 L 52 23 L 56 27 L 62 11 L 68 30 L 73 23 L 106 23 L 112 18 L 116 23 L 121 28 L 126 4 L 131 33 L 136 23 L 148 23 L 153 28 L 158 3 L 163 34 L 168 23 L 181 23 L 185 27 L 190 8 L 195 31 L 200 23 L 360 23";
   const ecgHtml = `
     <div class="autopsy-ecg-wrap" aria-hidden="true">
       <div class="autopsy-ecg-head">
-        <span>GW${data.gw} Vital Signs</span>
-        <span class="autopsy-ecg-bpm"><span class="autopsy-ecg-dot"></span>FLATLINE</span>
+        <span>❤️‍🩹 GW${data.gw} Manager Heartbeat</span>
+        <span class="autopsy-ecg-bpm">
+          <span class="ecg-bpm-txt b1">74 BPM · HOPE</span>
+          <span class="ecg-bpm-txt b2">142 BPM · PANIC</span>
+          <span class="ecg-bpm-txt b3">0 BPM · RIP 💀</span>
+          <span class="autopsy-ecg-dot"></span>
+        </span>
       </div>
-      <svg class="autopsy-ecg-svg" viewBox="0 0 360 36" preserveAspectRatio="none">
-        <path class="ecg-base" pathLength="100" d="M 0 21 L 42 21 L 49 17 L 54 21 L 60 21 L 64 26 L 70 5 L 76 31 L 81 21 L 118 21 L 125 18 L 130 21 L 136 21 L 140 25 L 146 7 L 152 29 L 157 21 L 360 21"/>
-        <path class="ecg-glow" pathLength="100" d="M 0 21 L 42 21 L 49 17 L 54 21 L 60 21 L 64 26 L 70 5 L 76 31 L 81 21 L 118 21 L 125 18 L 130 21 L 136 21 L 140 25 L 146 7 L 152 29 L 157 21 L 360 21"/>
-        <path class="ecg-beam" pathLength="100" d="M 0 21 L 42 21 L 49 17 L 54 21 L 60 21 L 64 26 L 70 5 L 76 31 L 81 21 L 118 21 L 125 18 L 130 21 L 136 21 L 140 25 L 146 7 L 152 29 L 157 21 L 360 21"/>
+      <svg class="autopsy-ecg-svg" viewBox="0 0 360 38" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="ecgGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#39FF88"/>
+            <stop offset="30%" stop-color="#39FF88"/>
+            <stop offset="46%" stop-color="#FFD23F"/>
+            <stop offset="60%" stop-color="#FF2E92"/>
+            <stop offset="100%" stop-color="#FF4D6D"/>
+          </linearGradient>
+        </defs>
+        <line x1="108" y1="2" x2="108" y2="36" stroke="rgba(255,255,255,.08)" stroke-dasharray="2,3"/>
+        <line x1="208" y1="2" x2="208" y2="36" stroke="rgba(255,255,255,.08)" stroke-dasharray="2,3"/>
+        <path class="ecg-base" pathLength="100" d="${ecgPath}"/>
+        <path class="ecg-glow" pathLength="100" d="${ecgPath}"/>
+        <path class="ecg-beam" pathLength="100" d="${ecgPath}"/>
       </svg>
+      <div class="autopsy-ecg-stages">
+        <div class="ecg-st s1">1. Pre-Deadline Hope</div>
+        <div class="ecg-st s2">2. Kickoff Panic</div>
+        <div class="ecg-st s3">3. Full-Time Flatline</div>
+      </div>
     </div>`;
   const hurtHtml = data.statThatHurts
-    ? `<div class="autopsy-stat-hurt"><b>💀 The Stat That Hurts</b>${escapeHtml(data.statThatHurts)}</div>`
+    ? `<div class="autopsy-stat-hurt"><b>💀 Cause of Death — The Stat That Hurts</b>${escapeHtml(data.statThatHurts)}</div>`
     : "";
   wrap.innerHTML = `
     <div class="kpi-card autopsy-card">
@@ -3454,45 +3852,104 @@ document.getElementById("ownradar-pills").addEventListener("click", (e) => {
 });
 
 // ---------- INSIGHTS TAB: 5. Consolidated Title Race Hub ----------
-function renderTugOfWarSvg(ptsA, ptsB){
+let tugGradUid = 0;
+function renderTugOfWarSvg(ptsA, ptsB, nameA = "", nameB = ""){
+  tugGradUid++;
+  const gId = "tugRope" + tugGradUid;
   const diff = ptsA - ptsB;
   const absGap = Math.abs(diff);
-  // Shift center knot toward the leader (left = A leads, right = B leads)
-  const shift = Math.max(-24, Math.min(24, -diff * 1.1));
-  const knotX = 160 + shift;
+  // Shift knot & pullers toward the leader (negative = A pulls left, positive = B pulls right)
+  const shift = Math.max(-22, Math.min(22, -diff * 1.1));
+  const rigShift = shift * 0.48;
+  const knotX = 170 + shift;
   const intense = absGap <= 5;
   const sparks = intense ? `
     <g>
-      <circle class="tug-spark" cx="${knotX}" cy="24" r="2.2" fill="#FFD23F"/>
-      <circle class="tug-spark s2" cx="${knotX - 5}" cy="27" r="1.7" fill="#00E5FF"/>
-      <circle class="tug-spark s3" cx="${knotX + 5}" cy="27" r="1.7" fill="#FF2E92"/>
+      <circle class="tug-spark" cx="${knotX}" cy="31" r="2.3" fill="#FFD23F"/>
+      <circle class="tug-spark s2" cx="${knotX - 6}" cy="34" r="1.7" fill="#00E5FF"/>
+      <circle class="tug-spark s3" cx="${knotX + 6}" cy="34" r="1.7" fill="#FF2E92"/>
     </g>` : "";
+  const statusTxt = absGap === 0
+    ? "⚡ DEADLOCK"
+    : diff > 0
+    ? `◀ +${absGap} PULL`
+    : `PULL +${absGap} ▶`;
+  const footHtml = (nameA || nameB)
+    ? `<div class="tug-foot-labels"><span class="tl-a">${escapeHtml(nameA)}</span><span class="tl-mid">${statusTxt}</span><span class="tl-b">${escapeHtml(nameB)}</span></div>`
+    : "";
   return `
     <div class="tug-scene" aria-hidden="true">
-      <svg viewBox="0 0 320 58" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox="0 0 340 74" preserveAspectRatio="xMidYMid meet">
         <defs>
-          <linearGradient id="tugRope" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id="${gId}" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="#FF2E92"/>
             <stop offset="50%" stop-color="#FFD23F"/>
             <stop offset="100%" stop-color="#00E5FF"/>
           </linearGradient>
         </defs>
-        <line x1="8" y1="50" x2="132" y2="50" stroke="rgba(255,46,146,.38)" stroke-width="2" stroke-linecap="round"/>
-        <line x1="188" y1="50" x2="312" y2="50" stroke="rgba(0,229,255,.38)" stroke-width="2" stroke-linecap="round"/>
-        <path d="M 134 50 L 146 57 L 174 57 L 186 50" fill="rgba(255,77,109,.12)" stroke="rgba(255,77,109,.45)" stroke-width="1.2"/>
-        <line x1="160" y1="14" x2="160" y2="55" stroke="rgba(255,255,255,.15)" stroke-width="1" stroke-dasharray="3,3"/>
+        <!-- Dirt ground & center danger pit -->
+        <line x1="8" y1="64" x2="140" y2="64" stroke="rgba(255,46,146,.42)" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="200" y1="64" x2="332" y2="64" stroke="rgba(0,229,255,.42)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M 142 64 L 154 73 L 186 73 L 198 64" fill="rgba(255,77,109,.15)" stroke="rgba(255,77,109,.55)" stroke-width="1.3"/>
+        <line x1="170" y1="16" x2="170" y2="71" stroke="rgba(255,255,255,.16)" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- Animated pulling rig -->
         <g class="tug-rig">
-          <line x1="${58 + shift * 0.45}" y1="33" x2="${262 + shift * 0.45}" y2="33" stroke="url(#tugRope)" stroke-width="2.6" stroke-linecap="round"/>
-          <circle cx="${knotX}" cy="33" r="4.5" fill="#FFD23F" stroke="#0D0715" stroke-width="1.4"/>
+          <!-- Rope + center knot + fluttering flag -->
+          <line x1="${66 + rigShift}" y1="40" x2="${274 + rigShift}" y2="40" stroke="url(#${gId})" stroke-width="3" stroke-linecap="round"/>
+          <line x1="${66 + rigShift}" y1="40" x2="${274 + rigShift}" y2="40" stroke="rgba(255,255,255,.3)" stroke-width="1" stroke-dasharray="4,5"/>
+          <path class="tug-flag" d="M ${knotX} 42 L ${knotX - 4} 54 L ${knotX + 4} 52 Z" fill="#FFD23F"/>
+          <circle cx="${knotX}" cy="40" r="4.6" fill="#FFD23F" stroke="#0D0715" stroke-width="1.5"/>
           ${sparks}
-          <g transform="translate(${shift * 0.45}, 0)">
-            <circle cx="52" cy="18" r="5" fill="#FF2E92"/>
-            <path d="M50 24 L42 37 L35 49 M44 37 L53 49 M48 27 L64 33" stroke="#FF2E92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <circle cx="268" cy="18" r="5" fill="#00E5FF"/>
-            <path d="M270 24 L278 37 L285 49 M276 37 L267 49 M272 27 L256 33" stroke="#00E5FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+          <!-- LEFT PULLER (Team A - Magenta) + Foot Dust Clouds -->
+          <g transform="translate(${rigShift}, 0)">
+            <!-- Dust clouds kicking backward from feet -->
+            <circle class="tug-dust-l d1" cx="50" cy="61" r="4.5" fill="rgba(218,186,255,.45)"/>
+            <circle class="tug-dust-l d2" cx="44" cy="59" r="5.5" fill="rgba(255,110,180,.35)"/>
+            <circle class="tug-dust-l d3" cx="56" cy="62" r="3.8" fill="rgba(255,210,63,.35)"/>
+            <circle class="tug-peb-l" cx="47" cy="62" r="1.4" fill="#FFD23F"/>
+            <circle class="tug-peb-l p2" cx="54" cy="61" r="1.2" fill="#FF6EB4"/>
+            <!-- Bracing legs -->
+            <path class="tug-leg-l1" d="M 66 46 L 78 54 L 83 63" stroke="#FF2E92" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path class="tug-leg-l2" d="M 66 46 L 56 55 L 49 63" stroke="#D91B77" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- Leaning torso + head + pulling arms -->
+            <g class="tug-torso-l">
+              <path d="M 66 46 L 58 29" stroke="#FF2E92" stroke-width="3.6" stroke-linecap="round"/>
+              <circle cx="55" cy="21" r="5.5" fill="#FF2E92" stroke="#FFD6EB" stroke-width=".9"/>
+              <path d="M 59 32 L 73 40 M 61 34 L 80 40" stroke="#FF6EB4" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <g class="tug-effort-l">
+                <line x1="45" y1="15" x2="40" y2="12" stroke="#FFD23F" stroke-width="1.3" stroke-linecap="round"/>
+                <line x1="44" y1="20" x2="39" y2="20" stroke="#FFD23F" stroke-width="1.3" stroke-linecap="round"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- RIGHT PULLER (Team B - Cyan) + Foot Dust Clouds -->
+          <g transform="translate(${rigShift}, 0)">
+            <!-- Dust clouds kicking backward from feet -->
+            <circle class="tug-dust-r d1" cx="290" cy="61" r="4.5" fill="rgba(218,186,255,.45)"/>
+            <circle class="tug-dust-r d2" cx="296" cy="59" r="5.5" fill="rgba(0,229,255,.35)"/>
+            <circle class="tug-dust-r d3" cx="284" cy="62" r="3.8" fill="rgba(255,210,63,.35)"/>
+            <circle class="tug-peb-r" cx="293" cy="62" r="1.4" fill="#FFD23F"/>
+            <circle class="tug-peb-r p2" cx="286" cy="61" r="1.2" fill="#00E5FF"/>
+            <!-- Bracing legs -->
+            <path class="tug-leg-r1" d="M 274 46 L 262 54 L 257 63" stroke="#00E5FF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path class="tug-leg-r2" d="M 274 46 L 284 55 L 291 63" stroke="#00A9CC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- Leaning torso + head + pulling arms -->
+            <g class="tug-torso-r">
+              <path d="M 274 46 L 282 29" stroke="#00E5FF" stroke-width="3.6" stroke-linecap="round"/>
+              <circle cx="285" cy="21" r="5.5" fill="#00E5FF" stroke="#D9FAFF" stroke-width=".9"/>
+              <path d="M 281 32 L 267 40 M 279 34 L 260 40" stroke="#7AF0FF" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <g class="tug-effort-r">
+                <line x1="295" y1="15" x2="300" y2="12" stroke="#FFD23F" stroke-width="1.3" stroke-linecap="round"/>
+                <line x1="296" y1="20" x2="301" y2="20" stroke="#FFD23F" stroke-width="1.3" stroke-linecap="round"/>
+              </g>
+            </g>
           </g>
         </g>
       </svg>
+      ${footHtml}
     </div>`;
 }
 
@@ -3541,7 +3998,7 @@ function renderTitleRaceHub(){
         <div class="h2h-vs">${best.gap} pt${best.gap===1?"":"s"}</div>
         <div class="h2h-side"><div class="nm">${escapeHtml(best.b.teamName)}</div><div class="pt">${best.b.totalPoints}</div></div>
       </div>
-      ${renderTugOfWarSvg(best.a.totalPoints, best.b.totalPoints)}
+      ${renderTugOfWarSvg(best.a.totalPoints, best.b.totalPoints, best.a.teamName, best.b.teamName)}
       <div style="margin-top:10px;">
         ${gaps.slice(1, 4).map(g => `<div class="mini-rank-row"><span class="n">#${g.pos}</span><span class="t">${escapeHtml(g.a.teamName)} vs ${escapeHtml(g.b.teamName)}</span><span class="v">${g.gap} pt${g.gap===1?"":"s"}</span></div>`).join("")}
       </div>`;
@@ -4271,7 +4728,7 @@ function renderSmartDerbyHtml(targetMgr){
         ${formStripHtml(rival)}
       </div>
     </div>
-    ${renderTugOfWarSvg(targetMgr.totalPoints, rival.totalPoints)}
+    ${renderTugOfWarSvg(targetMgr.totalPoints, rival.totalPoints, targetMgr.teamName, rival.teamName)}
     <div class="derby-stat">
       Season H2H: <b>${h2h.wins}W – ${h2h.draws}D – ${h2h.losses}L</b> · Gap: <b>${gap >= 0 ? "+" : ""}${gap} pts</b>
     </div>`;
@@ -4450,15 +4907,32 @@ async function openMySeasonDossier(targetEntryId){
     chipIQ:"Chip timing hasn't lined up with your biggest weeks yet.",
   };
 
+  const dnaHelixSvg = `
+    <div class="dna-helix-box" aria-hidden="true">
+      <svg class="dna-helix-svg" viewBox="0 0 88 64">
+        ${[10, 20, 30, 40, 50, 60].map((y, idx) => `
+          <g class="dna-rung r${idx + 1}" style="transform-origin:44px ${y}px;">
+            <line x1="16" y1="${y}" x2="72" y2="${y}" stroke="rgba(156,140,194,.45)" stroke-width="1.6"/>
+            <circle cx="16" cy="${y}" r="3.6" fill="${idx % 2 === 0 ? "#FF2E92" : "#00E5FF"}"/>
+            <circle cx="72" cy="${y}" r="3.6" fill="${idx % 2 === 0 ? "#00E5FF" : "#FFD23F"}"/>
+          </g>`).join("")}
+      </svg>
+    </div>`;
+
   let dnaHtml = `<div class="sub">DNA unlocks after GW3.</div>`;
   if(dna){
     const dd = dna.deepDive || {};
     const confStars = dna.confidence ? "★".repeat(dna.confidence) + "☆".repeat(5 - dna.confidence) : "";
     dnaHtml = `
-      <div class="dna-archetype">${escapeHtml(dna.archetype)}</div>
-      ${confStars ? `<div class="iq-percentile">${confStars} confidence</div>` : ""}
-      <div class="dna-traits">${Object.entries(dna.traits || {}).map(([k,v]) => `
-        <div class="dna-trait-row"><span class="tname">${TRAIT_LABELS[k]||k}</span><div class="dna-bar-bg"><div class="dna-bar-fill" style="width:${v}%"></div></div><span class="tscore">${v}</span></div>`).join("")}
+      <div class="dna-hero-row">
+        <div>
+          <div class="dna-archetype">${escapeHtml(dna.archetype)}</div>
+          ${confStars ? `<div class="iq-percentile" style="margin-bottom:0">${confStars} confidence</div>` : ""}
+        </div>
+        ${dnaHelixSvg}
+      </div>
+      <div class="dna-traits">${Object.entries(dna.traits || {}).map(([k,v], idx) => `
+        <div class="dna-trait-row"><span class="tname">${TRAIT_LABELS[k]||k}</span><div class="dna-bar-bg"><div class="dna-bar-fill" style="width:${v}%;animation-delay:${idx * 0.06}s"></div></div><span class="tscore">${v}</span></div>`).join("")}
       </div>
       <div class="deepdive">
         ${dd.boomBust ? `<div class="deepdive-row"><span class="dd-name">Best / Worst GW</span><span class="dd-val dd-neutral">${dd.boomBust.bestGw} / ${dd.boomBust.worstGw} (${dd.boomBust.ratio}×)</span></div>` : ""}
@@ -4471,18 +4945,100 @@ async function openMySeasonDossier(targetEntryId){
   let iqHtml = `<div class="sub">FPL IQ populates after sync.</div>`;
   if(iq){
     const lowest = Object.entries(iq.breakdown || {}).sort((a,b) => a[1] - b[1])[0];
+    const iqVal = Math.max(0, Math.min(100, Number(iq.iq) || 0));
+    const iqOff = (213.6 * (1 - iqVal / 100)).toFixed(1);
+    const iqStroke = iqVal >= 70 ? "#39FF88" : iqVal >= 50 ? "#FFD23F" : "#FF4D6D";
+    const brainSvg = iqVal >= 70
+      ? `<svg class="iq-brain-svg" viewBox="0 0 74 66" aria-hidden="true">
+          <path d="M22 46 C14 46 10 39 12 32 C9 26 14 18 22 18 C25 12 35 11 37 17 C39 11 49 12 52 18 C60 18 65 26 62 32 C64 39 60 46 52 46 Z" fill="rgba(57,255,136,.14)" stroke="#39FF88" stroke-width="1.8"/>
+          <line x1="37" y1="17" x2="37" y2="45" stroke="rgba(57,255,136,.45)" stroke-width="1.3"/>
+          <circle class="brain-spark" cx="24" cy="28" r="3" fill="#00E5FF"/>
+          <circle class="brain-spark s2" cx="50" cy="28" r="3" fill="#FFD23F"/>
+          <circle class="brain-spark s3" cx="37" cy="22" r="2.8" fill="#39FF88"/>
+          <path class="brain-spark s2" d="M37 4 L39 9 L44 9 L40 12 L41 16 L37 13 L33 16 L34 12 L30 9 L35 9 Z" fill="#FFD23F"/>
+        </svg>`
+      : iqVal >= 50
+      ? `<svg class="iq-brain-svg" viewBox="0 0 74 66" aria-hidden="true">
+          <path d="M22 46 C14 46 10 39 12 32 C9 26 14 18 22 18 C25 12 35 11 37 17 C39 11 49 12 52 18 C60 18 65 26 62 32 C64 39 60 46 52 46 Z" fill="rgba(255,210,63,.12)" stroke="#FFD23F" stroke-width="1.8"/>
+          <g class="brain-gear">
+            <circle cx="37" cy="31" r="7" fill="none" stroke="#FFD23F" stroke-width="2" stroke-dasharray="3,2.5"/>
+            <circle cx="37" cy="31" r="2.5" fill="#00E5FF"/>
+          </g>
+        </svg>`
+      : `<svg class="iq-brain-svg" viewBox="0 0 74 66" aria-hidden="true">
+          <path d="M22 46 C14 46 10 39 12 32 C9 26 14 18 22 18 C25 12 35 11 37 17 C39 11 49 12 52 18 C60 18 65 26 62 32 C64 39 60 46 52 46 Z" fill="rgba(255,77,109,.12)" stroke="#FF4D6D" stroke-width="1.8"/>
+          <circle class="brain-smoke" cx="46" cy="14" r="4" fill="rgba(180,165,210,.55)"/>
+          <circle class="brain-smoke s2" cx="28" cy="14" r="3.5" fill="rgba(255,77,109,.45)"/>
+          <text class="brain-qmark" x="37" y="37" font-family="Sora,sans-serif" font-size="16" font-weight="800" fill="#FF4D6D" text-anchor="middle">?</text>
+        </svg>`;
     iqHtml = `
-      <div class="fpliq-score">${iq.iq}</div>
+      <div class="iq-hero-stage">
+        <div class="iq-ring-wrap">
+          <svg class="iq-ring-svg" viewBox="0 0 80 80">
+            <circle class="iq-ring-track" cx="40" cy="40" r="34"/>
+            <circle class="iq-ring-prog" style="--iq-off:${iqOff};stroke:${iqStroke}" cx="40" cy="40" r="34"/>
+          </svg>
+          <div class="iq-ring-num"><b style="color:${iqStroke}">${iqVal}</b><span>FPL IQ</span></div>
+        </div>
+        <div class="iq-brain-box">${brainSvg}</div>
+      </div>
       <div class="fpliq-label">${escapeHtml(iq.label)} · Top ${100 - (iq.percentile ?? 50)}%</div>
-      <div class="fpliq-bars">${Object.entries(iq.breakdown || {}).map(([k,v]) => `
-        <div class="fpliq-bar-row"><span class="fname">${IQ_LABELS[k]||k}</span><div class="fpliq-bar-bg"><div class="fpliq-bar-fill" style="width:${v}%"></div></div><span class="fscore">${v}</span></div>`).join("")}
+      <div class="fpliq-bars">${Object.entries(iq.breakdown || {}).map(([k,v], idx) => `
+        <div class="fpliq-bar-row"><span class="fname">${IQ_LABELS[k]||k}</span><div class="fpliq-bar-bg"><div class="fpliq-bar-fill" style="width:${v}%;animation-delay:${idx * 0.06}s"></div></div><span class="fscore">${v}</span></div>`).join("")}
       </div>
       ${lowest && IQ_CALLOUTS[lowest[0]] ? `<div class="iq-callout"><b>Holdback:</b> ${IQ_CALLOUTS[lowest[0]]}</div>` : ""}`;
   }
 
+  const badgesContentHtml = badges.length
+    ? badges.map(a => `<span class="achievement-badge">${ACHIEVEMENT_LABELS[a.id] || escapeHtml(a.id)} <span style="color:var(--muted)">GW${a.gw}</span></span>`).join("")
+    : `<div class="empty-trophy-shelf">
+        <svg class="empty-shelf-svg" viewBox="0 0 70 46" aria-hidden="true">
+          <line x1="6" y1="38" x2="64" y2="38" stroke="#5A457A" stroke-width="3" stroke-linecap="round"/>
+          <path d="M8 8 Q20 14 26 8 M8 8 Q14 20 8 28 M8 8 L22 22" stroke="rgba(156,140,194,.4)" stroke-width="1" fill="none"/>
+          <g class="shelf-spider">
+            <line x1="48" y1="4" x2="48" y2="20" stroke="rgba(156,140,194,.5)" stroke-width=".9"/>
+            <circle cx="48" cy="22" r="3" fill="#9C8CC2"/>
+            <path d="M43 20 L53 24 M43 24 L53 20" stroke="#9C8CC2" stroke-width="1"/>
+          </g>
+        </svg>
+        <div class="sub" style="margin:0">Dusty trophy shelf — win a GW, nail a Perfect Captain, or hit 100 pts to claim your first badge.</div>
+      </div>`;
+
+  const topGhost = gotAway[0] || null;
+  const regretStageHtml = topGhost
+    ? `<div class="regret-stage" aria-hidden="true">
+        <svg viewBox="0 0 320 54" preserveAspectRatio="xMidYMid meet">
+          <circle cx="56" cy="18" r="5" fill="#9C8CC2"/>
+          <path d="M56 24 L56 39 M56 39 L50 49 M56 39 L62 49" stroke="#9C8CC2" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <path class="mgr-reach" d="M56 27 L78 23" stroke="#E6DAFF" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M90 28 L142 28" stroke="rgba(255,77,109,.35)" stroke-width="1.3" stroke-dasharray="4,4"/>
+          <g class="ghost-float">
+            <path d="M172 16 C172 8 198 8 198 16 L198 40 Q194 36 190 40 Q185 36 181 40 Q176 36 172 40 Z" fill="rgba(0,229,255,.22)" stroke="#00E5FF" stroke-width="1.4"/>
+            <circle cx="180" cy="21" r="1.6" fill="#00E5FF"/>
+            <circle cx="190" cy="21" r="1.6" fill="#00E5FF"/>
+            <path class="ghost-wave" d="M198 25 L210 18" stroke="#00E5FF" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="216" y="12" width="94" height="24" rx="8" fill="rgba(255,77,109,.2)" stroke="#FF4D6D" stroke-width="1"/>
+            <text x="263" y="22" font-family="Sora,sans-serif" font-size="8.5" font-weight="700" fill="#F5EEFF" text-anchor="middle">${escapeHtml(topGhost.name.slice(0, 12))}</text>
+            <text x="263" y="32" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700" fill="#FF4D6D" text-anchor="middle">+${topGhost.pointsSince} pts 👻</text>
+          </g>
+        </svg>
+      </div>`
+    : `<div class="regret-stage safe" aria-hidden="true">
+        <svg viewBox="0 0 320 44" preserveAspectRatio="xMidYMid meet">
+          <g class="shield-pulse">
+            <path d="M36 7 L50 12 L50 24 C50 32 43 37 36 40 C29 37 22 32 22 24 L22 12 Z" fill="rgba(57,255,136,.16)" stroke="#39FF88" stroke-width="1.6"/>
+            <path d="M30 23 L34 27 L43 18" fill="none" stroke="#39FF88" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text x="64" y="21" font-family="Sora,sans-serif" font-size="10.5" font-weight="700" fill="#39FF88">Clean Transfer Sheet</text>
+          <text x="64" y="33" font-family="Inter,sans-serif" font-size="9.5" fill="#9C8CC2">No sold players are haunting your squad yet.</text>
+        </svg>
+      </div>`;
+
   openSheet(`
     <div class="squad-header">
-      <div class="avatar ${managerClubs[target.id] ? "has-crest" : ""}" style="width:44px;height:44px;">${managerClubs[target.id] ? crestSvg(managerClubs[target.id], "dos" + target.id) : escapeHtml(initials(target.teamName))}</div>
+      <div class="dossier-hero-av">
+        <div class="avatar ${managerClubs[target.id] ? "has-crest" : ""}" style="width:46px;height:46px;">${managerClubs[target.id] ? crestSvg(managerClubs[target.id], "dos" + target.id) : escapeHtml(initials(target.teamName))}</div>
+      </div>
       <div><h2>${escapeHtml(target.teamName)}</h2><p>${escapeHtml(target.managerName)} · Rank #${rank || "—"} · ${target.totalPoints} pts</p></div>
     </div>
     <div class="dossier-bar">
@@ -4493,13 +5049,12 @@ async function openMySeasonDossier(targetEntryId){
     </div>
     <div class="dossier-section"><h4>🧬 Manager DNA &amp; Evolution</h4>${dnaHtml}</div>
     <div class="dossier-section"><h4>🧠 FPL IQ</h4>${iqHtml}</div>
-    <div class="dossier-section"><h4>🏅 Earned Badges (${badges.length})</h4>
-      ${badges.length ? badges.map(a => `<span class="achievement-badge">${ACHIEVEMENT_LABELS[a.id] || escapeHtml(a.id)} <span style="color:var(--muted)">GW${a.gw}</span></span>`).join("") : `<div class="sub" style="margin:0">No badges unlocked yet.</div>`}
-    </div>
+    <div class="dossier-section"><h4>🏅 Earned Badges (${badges.length})</h4>${badgesContentHtml}</div>
     <div class="dossier-section"><h4>⚔️ Smart H2H Rival</h4>${renderSmartDerbyHtml(target)}</div>
     <div class="dossier-section"><h4>🧪 Transfers &amp; Regrets</h4>
       ${roi && roi.totalTransfers > 0 ? `<div class="deepdive-row" style="margin-bottom:6px;"><span class="dd-name">Season Transfer ROI (${roi.totalTransfers} swaps)</span><span class="dd-val ${signedClass(roi.totalROI)}">${signedStr(roi.totalROI, " pts")}</span></div>` : ""}
-      ${gotAway.length ? gotAway.map(p => `<div class="gotaway-row"><span class="gname">${escapeHtml(p.name)}</span><span class="gsold">sold GW${p.soldGw}</span><span class="gpts">+${p.pointsSince} pts</span></div>`).join("") : `<div class="sub" style="margin:0">No haunting transfer exits yet.</div>`}
+      ${regretStageHtml}
+      ${gotAway.length ? gotAway.map(p => `<div class="gotaway-row"><span class="gname">${escapeHtml(p.name)}</span><span class="gsold">sold GW${p.soldGw}</span><span class="gpts">+${p.pointsSince} pts</span></div>`).join("") : ""}
     </div>
     <div class="dossier-section"><h4>🎯 GW${GW_COUNT} Bingo Card</h4><div id="dossier-bingo-box"><div class="sub">Loading card…</div></div></div>
   `);
