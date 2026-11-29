@@ -36,7 +36,7 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;
 }
 
 /* ---------- Hero ---------- */
-.hero{padding:20px 18px 16px;position:relative;overflow:hidden;background:radial-gradient(120% 140% at 100% -20%, rgba(255,46,146,.28), transparent 55%),radial-gradient(120% 140% at -20% -10%, rgba(0,229,255,.22), transparent 50%);}
+.hero{padding:62px 18px 16px;position:relative;overflow:hidden;background:radial-gradient(120% 140% at 100% -20%, rgba(255,46,146,.28), transparent 55%),radial-gradient(120% 140% at -20% -10%, rgba(0,229,255,.22), transparent 50%);}
 .hero-inner{max-width:1120px;margin:0 auto;}
 .live{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-m);font-size:11px;letter-spacing:.08em;color:var(--accent2);margin-bottom:8px;}
 .live .dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);animation:pulse 1.8s infinite;}
@@ -786,7 +786,7 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 .dl-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--font-m);font-size:11.5px;color:var(--gold);}
 .dl-caption .dl-npt{font-size:10.5px;color:var(--muted);}
 .admin-gear{position:fixed;top:12px;left:12px;z-index:40;width:34px;height:34px;border-radius:50%;background:rgba(23,15,38,.65);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;}
-.volume-btn{position:fixed;top:54px;left:12px;z-index:40;width:34px;height:34px;border-radius:50%;background:rgba(23,15,38,.65);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;}
+.volume-btn{position:fixed;top:12px;left:58px;z-index:40;width:34px;height:34px;border-radius:50%;background:rgba(23,15,38,.65);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;}
 .viewing-pill{position:fixed;top:12px;right:12px;z-index:40;display:flex;align-items:center;gap:6px;background:rgba(23,15,38,.72);backdrop-filter:blur(14px);border:1px solid rgba(0,229,255,.28);border-radius:20px;padding:6px 12px 6px 6px;cursor:pointer;font-size:11.5px;max-width:56vw;}
 .viewing-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .crest{width:100%;height:100%;object-fit:contain;border-radius:6px;display:block;}
@@ -2767,7 +2767,7 @@ document.getElementById("viewing-pill").addEventListener("click", () => openMySe
 function showToast(msg, dur = 3200){
   const t = document.getElementById("toast");
   const str = String(msg || "");
-  const m = str.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*(.*)$/u);
+  const m = str.match(/^([\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}][\uFE0F]?)\s*(.*)$/u);
   const badge = m ? m[1] : "⚡";
   const body = m && m[2] ? m[2] : str;
   t.classList.remove("show");
@@ -7034,8 +7034,7 @@ document.getElementById("season-report-btn").addEventListener("click", () => {
       ...(GW_COUNT ? awards.slice(0, 4).map(a => `${a.emoji} ${a.name}: ${top5(a.metric, a.desc)[0]?.teamName || "—"}`) : []),
       ``,
       `💰 Prize Pot: ₹${cfg.totalCollected.toLocaleString()} · office-fpl-league.web.app`,
-    ].join("
-");
+    ].join("\n");
     try{ await navigator.clipboard.writeText(lines); showToast("🏆 Season Almanac copied to clipboard!"); }
     catch{ showToast("Clipboard blocked — copy manually"); }
   });
