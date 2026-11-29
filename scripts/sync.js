@@ -17,17 +17,26 @@ const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
 if (!serviceAccountJson) throw new Error("Missing FIREBASE_SERVICE_ACCOUNT env var");
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || "";
+// Optional secondary fallback — if you ever add GEMINI_API_KEY to GitHub Secrets,
+// sync.js automatically falls back to Gemini 2.5 Flash whenever OpenRouter's free pool
+// is congested. Totally optional: works out of the box with OPENROUTER_API_KEY alone.
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 
-// Upgraded free OpenRouter chain — ordered for clean prose/JSON output first,
-// capped with OpenRouter's official auto-router so catalog rotations never
-// silently break AI features.
-const OPENROUTER_MODEL_CHAIN = [
-  "google/gemma-4-31b-it:free",
+// Preferred free chat models (priority order). At runtime, sync.js fetches OpenRouter's
+// live /api/v1/models catalog to (1) drop retired slugs, (2) read each model's exact
+// reasoning metadata so hidden thinking tokens never starve message.content, and
+// (3) auto-discover new free chat models so this stays working even after catalog rotations.
+const PREFERRED_FREE_MODELS = [
+  "nvidia/nemotron-3.5-super-vl:free",
   "baidu/ernie-5.5-flash-preview:free",
+  "nvidia/nemotron-3.5-lightning:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-31b-it:free",
   "google/gemma-4-26b-a4b-it:free",
-  "openrouter/free",
 ];
+
+// Exclude non-chat utility models when auto-discovering free models from /api/v1/models
+const EXCLUDED_MODEL_PATTERN = /embed|rerank|audio|voice|whisper|tts|decider|decision|content-safety|guard|moderation|safeguard|image-gen/i;
 
 // Defense-in-depth filter against reasoning-tuned models leaking chain-of-thought.
 const REASONING_LEAK_PATTERN =
@@ -98,22 +107,135 @@ async function setAiCooldown(featureKey, untilMs) {
   await db.doc("adminConfig/aiState").set({ [featureKey]: state[featureKey] }, { merge: true });
 }
 
+// Per-run smart model discovery + health tracking (avoids wasting daily quota on 429/retired slugs)
+let openRouterCatalogCache = null; // { orderedIds: string[], metaById: Map<string, object> }
+const runSkipModels = new Set();   // models that returned 429/404/402 during this run
+let lastWorkingModel = null;       // proven healthy model from earlier in this same run
+
+async function resolveOpenRouterFreeModels() {
+  if (openRouterCatalogCache) return openRouterCatalogCache;
+  const metaById = new Map();
+  try {
+    const res = await fetch("https://openrouter.ai/api/v1/models", {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(12000),
+    });
+    if (res.ok) {
+      const payload = await res.json();
+      const liveFree = (payload.data || []).filter((m) => {
+        if (!m?.id || m.id === "openrouter/free") return false;
+        const pIn = parseFloat(m.pricing?.prompt ?? "1");
+        const pOut = parseFloat(m.pricing?.completion ?? "1");
+        if (pIn !== 0 || pOut !== 0) return false;
+        if (EXCLUDED_MODEL_PATTERN.test(m.id) || EXCLUDED_MODEL_PATTERN.test(m.name || "")) return false;
+        if (m.expiration_date) {
+          const expMs = new Date(m.expiration_date).getTime();
+          if (!Number.isNaN(expMs) && expMs <= Date.now()) return false;
+        }
+        return true;
+      });
+      liveFree.forEach((m) => metaById.set(m.id, m));
+
+      // 1. Keep preferred models that are confirmed live right now
+      const preferredLive = PREFERRED_FREE_MODELS.filter((id) => metaById.has(id));
+
+      // 2. Auto-discover up to 3 extra live free chat models (prefer non-mandatory-reasoning & big context)
+      const preferredSet = new Set(preferredLive);
+      const discoveredExtras = liveFree
+        .filter((m) => !preferredSet.has(m.id) && (m.context_length || 0) >= 16000)
+        .sort((a, b) => {
+          const aMand = a.reasoning?.mandatory ? 1 : 0;
+          const bMand = b.reasoning?.mandatory ? 1 : 0;
+          if (aMand !== bMand) return aMand - bMand;
+          return (b.context_length || 0) - (a.context_length || 0);
+        })
+        .slice(0, 3)
+        .map((m) => m.id);
+
+      const orderedIds = [...preferredLive, ...discoveredExtras, "openrouter/free"];
+      console.log(`🔎 OpenRouter live free catalog: ${liveFree.length} chat models found; chain = [${orderedIds.join(", ")}]`);
+      openRouterCatalogCache = { orderedIds, metaById };
+      return openRouterCatalogCache;
+    }
+  } catch (err) {
+    console.log(`⚠️  OpenRouter catalog discovery failed (${err.message}) — using static fallback list`);
+  }
+  openRouterCatalogCache = {
+    orderedIds: [...PREFERRED_FREE_MODELS, "openrouter/free"],
+    metaById,
+  };
+  return openRouterCatalogCache;
+}
+
+async function callGeminiDirect(prompt, maxTokens = 1000) {
+  if (!GEMINI_API_KEY) return null;
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              {
+                text: `${prompt}\n\nIMPORTANT: Respond with ONLY the final requested output. Do not show your reasoning, thinking process, or meta-commentary.`,
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          maxOutputTokens: Math.max(maxTokens, 1200),
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      }),
+      signal: AbortSignal.timeout(25000),
+    });
+    if (!res.ok) {
+      console.log(`⚠️  Gemini direct fallback failed (${res.status})`);
+      return null;
+    }
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts
+      ?.map((p) => p.text || "")
+      .join("")
+      .trim();
+    if (text && !REASONING_LEAK_PATTERN.test(text)) {
+      console.log(`✅ AI succeeded via direct Gemini 2.5 Flash fallback`);
+      return text;
+    }
+  } catch (err) {
+    console.log(`⚠️  Gemini direct fallback errored: ${err.message}`);
+  }
+  return null;
+}
+
 async function callOpenRouter(prompt, maxTokens = 600, featureKey = "default", forceRegen = false) {
-  if (!OPENROUTER_API_KEY) {
-    console.log(`⚠️  OPENROUTER_API_KEY not set — skipping AI generation (${featureKey})`);
+  if (!OPENROUTER_API_KEY && !GEMINI_API_KEY) {
+    console.log(`⚠️  Neither OPENROUTER_API_KEY nor GEMINI_API_KEY set — skipping AI (${featureKey})`);
     return null;
   }
   const state = await getAiState();
   const cooldownUntil = state[featureKey]?.cooldownUntil || 0;
   if (!forceRegen && Date.now() < cooldownUntil) {
     const minsLeft = Math.ceil((cooldownUntil - Date.now()) / 60000);
-    console.log(`⏳ OpenRouter (${featureKey}) in cooldown (${minsLeft}m left) — skipping`);
+    console.log(`⏳ AI (${featureKey}) in cooldown (${minsLeft}m left) — skipping`);
     return null;
   }
 
-  for (const model of OPENROUTER_MODEL_CHAIN) {
-    try {
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+  if (OPENROUTER_API_KEY) {
+    const { orderedIds, metaById } = await resolveOpenRouterFreeModels();
+
+    // Put any model that already succeeded earlier in THIS run first to save quota & latency
+    const baseChain = lastWorkingModel && orderedIds.includes(lastWorkingModel)
+      ? [lastWorkingModel, ...orderedIds.filter((id) => id !== lastWorkingModel)]
+      : orderedIds;
+
+    // Limit attempts per feature call so one busy window never burns OpenRouter's 50/day cap
+    const candidates = baseChain.filter((id) => !runSkipModels.has(id)).slice(0, 5);
+
+    const sendReq = (model, bodyExtra) =>
+      fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${OPENROUTER_API_KEY}`,
@@ -129,31 +251,82 @@ async function callOpenRouter(prompt, maxTokens = 600, featureKey = "default", f
               content: `${prompt}\n\nIMPORTANT: Respond with ONLY the final requested output. Do not show your reasoning, thinking process, analysis, or planning steps.`,
             },
           ],
-          max_tokens: maxTokens,
-          reasoning: { exclude: true },
+          ...bodyExtra,
         }),
         signal: AbortSignal.timeout(25000),
       });
-      if (!res.ok) {
-        console.log(`⚠️  OpenRouter (${model}) failed (${res.status}) — trying next model`);
-        continue;
-      }
-      const data = await res.json();
-      const text = data.choices?.[0]?.message?.content?.trim();
-      if (text && REASONING_LEAK_PATTERN.test(text)) {
-        console.log(`⚠️  OpenRouter (${model}) leaked reasoning trace — rejecting`);
-        continue;
-      }
-      if (text) {
+
+    for (const model of candidates) {
+      try {
+        const meta = metaById.get(model);
+        const mandatoryReasoning = !!meta?.reasoning?.mandatory;
+
+        // Metadata-aware reasoning control:
+        // - If reasoning is optional: disable it so 100% of tokens go directly into message.content
+        // - If reasoning is mandatory: cap effort to "low" with generous max_tokens so thinking never starves content
+        let res;
+        if (!mandatoryReasoning) {
+          res = await sendReq(model, {
+            max_tokens: Math.max(maxTokens, 1200),
+            reasoning: { enabled: false },
+          });
+          // Defensive retry if a model rejects reasoning.enabled=false with HTTP 400
+          if (res.status === 400) {
+            res = await sendReq(model, {
+              max_tokens: Math.max(maxTokens * 5, 3200),
+              reasoning: { effort: "low", exclude: true },
+            });
+          }
+        } else {
+          res = await sendReq(model, {
+            max_tokens: Math.max(maxTokens * 5, 3200),
+            reasoning: { effort: "low", exclude: true },
+          });
+        }
+
+        if (!res.ok) {
+          console.log(`⚠️  OpenRouter (${model}) failed (${res.status}) — trying next model`);
+          // Circuit-break rate-limited or missing models for the rest of this sync run
+          if (res.status === 429 || res.status === 404 || res.status === 402) {
+            runSkipModels.add(model);
+          }
+          continue;
+        }
+
+        const data = await res.json();
+        const choice = data.choices?.[0];
+        let text = choice?.message?.content?.trim();
+
+        // If a reasoning model still hit length with empty content on first try, skip cleanly
+        if (!text) {
+          console.log(
+            `⚠️  OpenRouter (${model}) returned empty content (finish=${choice?.finish_reason || "unknown"}) — trying next model`
+          );
+          continue;
+        }
+        if (REASONING_LEAK_PATTERN.test(text)) {
+          console.log(`⚠️  OpenRouter (${model}) leaked reasoning trace — rejecting`);
+          continue;
+        }
+
+        lastWorkingModel = model;
         await setAiCooldown(featureKey, 0);
+        console.log(`✅ AI (${featureKey}) succeeded via ${model}`);
         return text;
+      } catch (err) {
+        console.log(`⚠️  OpenRouter (${model}) errored: ${err.message} — trying next model`);
       }
-      console.log(`⚠️  OpenRouter (${model}) returned empty content — trying next model`);
-    } catch (err) {
-      console.log(`⚠️  OpenRouter (${model}) errored: ${err.message} — trying next model`);
     }
   }
-  console.log(`⚠️  All OpenRouter models failed for ${featureKey} — backing off 60m`);
+
+  // Optional direct Gemini fallback if GEMINI_API_KEY secret is configured
+  const geminiText = await callGeminiDirect(prompt, maxTokens);
+  if (geminiText) {
+    await setAiCooldown(featureKey, 0);
+    return geminiText;
+  }
+
+  console.log(`⚠️  All AI models failed for ${featureKey} — backing off 60m`);
   await setAiCooldown(featureKey, Date.now() + AI_COOLDOWN_MS);
   return null;
 }
@@ -577,9 +750,10 @@ async function main() {
     });
   }
 
-  // 1d. Next deadline
+  // 1d. Current & next deadlines (prevDeadline powers the animated Grim Reaper deadline progress bar)
   const nextEvent = events.find((e) => e.is_next) || events.find((e) => !e.finished);
   const nextDeadline = nextEvent ? nextEvent.deadline_time : null;
+  const prevDeadline = targetEvent ? targetEvent.deadline_time : null;
 
   // 1e. Sync fixtures for gw, nextEvent, and gw-1 (preferring already-fetched allSeasonFixtures)
   const fixturesByGwCache = {};
@@ -1151,15 +1325,19 @@ async function main() {
       forceFixtureWeather
     );
   }
-  // Also pre-generate for nextEvent if current GW is still running
-  if (nextEvent && nextEvent.id !== weatherTargetGw && nextGwFixtures.length > 0) {
-    await generateFixtureInsightsIfNeeded(
-      nextEvent.id,
-      nextGwFixtures,
-      clubContext,
-      teamStrength,
-      forceFixtureWeather
-    );
+  // Pre-generate nextEvent on a subsequent tick when weatherTargetGw didn't already run AI
+  if (!fixtureWeatherDone && nextEvent && nextEvent.id !== weatherTargetGw && nextGwFixtures.length > 0) {
+    const fwState = (await getAiState()).fixtureWeather;
+    const inCooldown = !forceFixtureWeather && Date.now() < (fwState?.cooldownUntil || 0);
+    if (!inCooldown) {
+      await generateFixtureInsightsIfNeeded(
+        nextEvent.id,
+        nextGwFixtures,
+        clubContext,
+        teamStrength,
+        forceFixtureWeather
+      );
+    }
   }
 
   if (!gw || gwResults.length === 0) {
@@ -1170,6 +1348,7 @@ async function main() {
       allMatchesFinished,
       partialSync,
       nextDeadline,
+      prevDeadline,
       nextGw: nextEvent ? nextEvent.id : null,
       managerCount: managers.length,
     });
@@ -1481,6 +1660,7 @@ async function commitLeagueMeta({
   allMatchesFinished,
   partialSync,
   nextDeadline,
+  prevDeadline,
   nextGw,
   managerCount,
 }) {
@@ -1492,6 +1672,7 @@ async function commitLeagueMeta({
     allMatchesFinished,
     partialSync,
     nextDeadline,
+    prevDeadline: prevDeadline || null,
     nextGw,
     managerCount,
     syncVersion: 2,
