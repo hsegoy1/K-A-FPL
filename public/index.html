@@ -793,6 +793,136 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 
 .toast{position:fixed;bottom:106px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(23,15,38,.92);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:11px 16px;font-size:12.5px;z-index:200;opacity:0;transition:all .3s ease;max-width:88vw;text-align:center;pointer-events:none;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ---------- 1. Autopsy ECG Heartbeat Flatline ---------- */
+.autopsy-ecg-wrap{margin:12px 0 4px;padding:6px 10px;border-radius:10px;background:rgba(10,5,18,.72);border:1px solid rgba(255,77,109,.24);position:relative;overflow:hidden;}
+.autopsy-ecg-wrap::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,77,109,.06) 1px, transparent 1px),linear-gradient(90deg, rgba(255,77,109,.06) 1px, transparent 1px);background-size:14px 14px;pointer-events:none;}
+.autopsy-ecg-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-m);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:2px;position:relative;z-index:1;}
+.autopsy-ecg-bpm{display:inline-flex;align-items:center;gap:4px;}
+.autopsy-ecg-dot{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);animation:ecgDotDie 3.4s linear infinite;}
+@keyframes ecgDotDie{0%,44%{opacity:1;transform:scale(1.25);}46%,100%{opacity:.28;transform:scale(.8);}}
+.autopsy-ecg-svg{display:block;width:100%;height:34px;position:relative;z-index:1;overflow:visible;}
+.ecg-base{fill:none;stroke:rgba(255,77,109,.18);stroke-width:1.4;}
+.ecg-glow{fill:none;stroke:#FF4D6D;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.45;filter:blur(2px);stroke-dasharray:26 100;stroke-dashoffset:100;animation:ecgSweep 3.4s linear infinite;}
+.ecg-beam{fill:none;stroke:#FF85A1;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:26 100;stroke-dashoffset:100;animation:ecgSweep 3.4s linear infinite;}
+@keyframes ecgSweep{0%{stroke-dashoffset:100;opacity:0;}8%{opacity:1;}88%{opacity:1;}100%{stroke-dashoffset:-28;opacity:.15;}}
+
+/* ---------- 2. Weather-Alive Fixtures ---------- */
+.fx-weather{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:12px;vertical-align:middle;}
+.fx-weather.w-hot .w-ic{display:inline-block;animation:flameDance 1.1s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(255,94,0,.7));}
+.fx-weather.w-hot::after{content:'';position:absolute;top:1px;right:2px;width:3px;height:3px;border-radius:50%;background:#FFD23F;animation:emberRise 1.3s ease-out infinite;}
+@keyframes flameDance{0%,100%{transform:scale(1) rotate(-4deg);}50%{transform:scale(1.18) rotate(5deg);}}
+@keyframes emberRise{0%{opacity:0;transform:translate(0,4px) scale(.6);}35%{opacity:1;}100%{opacity:0;transform:translate(3px,-8px) scale(.2);}}
+.fx-weather.w-cold .w-ic{display:inline-block;animation:iceShimmer 2.4s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(0,229,255,.65));}
+.fx-weather.w-cold::after{content:'';position:absolute;top:-1px;left:3px;width:3px;height:3px;border-radius:50%;background:#A8F5FF;animation:frostDrift 2s linear infinite;}
+@keyframes iceShimmer{0%,100%{transform:translateY(0) scale(1);opacity:.9;}50%{transform:translateY(-1.5px) scale(1.1);opacity:1;}}
+@keyframes frostDrift{0%{opacity:0;transform:translate(0,-3px);}30%{opacity:.95;}100%{opacity:0;transform:translate(4px,9px);}}
+.fx-weather.w-upset .w-ic{display:inline-block;animation:upsetTilt 1.6s ease-in-out infinite;}
+.fx-weather.w-upset::after{content:'';position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--gold);animation:radarPing 1.6s ease-out infinite;pointer-events:none;}
+@keyframes upsetTilt{0%,100%{transform:rotate(0deg);}25%{transform:rotate(-8deg);}75%{transform:rotate(8deg);}}
+@keyframes radarPing{0%{transform:scale(.6);opacity:.9;}100%{transform:scale(1.65);opacity:0;}}
+
+/* ---------- 3. Pitch View Captain Mood ---------- */
+.pv-cap-crown{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:26px;height:18px;pointer-events:none;z-index:4;animation:crownFloat 1.8s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(255,210,63,.85));}
+.pv-split .pv-cap-crown{width:19px;height:13px;top:-13px;}
+@keyframes crownFloat{0%,100%{transform:translateX(-50%) translateY(0) rotate(-3deg);}50%{transform:translateX(-50%) translateY(-3.5px) rotate(3deg);}}
+.pv-mote{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold);pointer-events:none;z-index:3;animation:moteFloat 1.9s ease-out infinite;}
+.pv-mote.m1{left:14%;top:6px;animation-delay:0s;}
+.pv-mote.m2{right:14%;top:10px;animation-delay:.6s;}
+.pv-mote.m3{left:50%;top:2px;animation-delay:1.1s;}
+@keyframes moteFloat{0%{opacity:0;transform:translateY(6px) scale(.5);}30%{opacity:1;}100%{opacity:0;transform:translateY(-16px) scale(.2);}}
+.pv-jersey.cap-blank::before{animation:capDangle 2.4s ease-in-out infinite;transform-origin:top center;background:#8c7aa8;color:#120820;box-shadow:none;}
+@keyframes capDangle{0%,100%{transform:rotate(14deg);}50%{transform:rotate(26deg);}}
+.pv-cap-cloud{position:absolute;top:-19px;left:50%;transform:translateX(-50%);width:32px;height:22px;pointer-events:none;z-index:4;animation:cloudDrift 2.8s ease-in-out infinite;}
+.pv-split .pv-cap-cloud{width:24px;height:17px;top:-14px;}
+@keyframes cloudDrift{0%,100%{transform:translateX(-54%) translateY(0);}50%{transform:translateX(-46%) translateY(-2px);}}
+.pv-cap-cloud .rain-drop{animation:rainFall 1.1s linear infinite;}
+.pv-cap-cloud .rain-drop.r2{animation-delay:.55s;}
+@keyframes rainFall{0%{opacity:0;transform:translateY(0);}25%{opacity:1;}100%{opacity:0;transform:translateY(6px);}}
+
+/* ---------- 4. Bench Pain Dugout Glass ---------- */
+.bench-dugout{position:relative;height:60px;margin:0 0 10px;border-radius:12px;background:linear-gradient(180deg, rgba(16,10,28,.85), rgba(26,15,44,.7));border:1px solid rgba(255,77,109,.28);overflow:hidden;padding:4px 6px;}
+.bench-dugout svg{width:100%;height:100%;display:block;}
+.dugout-inmate-1{animation:dugoutJump var(--knock-spd, 1.1s) ease-in-out infinite;transform-origin:60px 48px;}
+.dugout-inmate-2{animation:dugoutJump var(--knock-spd, 1.1s) ease-in-out .35s infinite;transform-origin:116px 48px;}
+@keyframes dugoutJump{0%,100%{transform:translateY(0);}40%{transform:translateY(-4px);}60%{transform:translateY(0);}}
+.dugout-ripple{transform-box:fill-box;transform-origin:center;animation:knockRipple var(--knock-spd, 1.1s) ease-out infinite;}
+.dugout-ripple.r2{animation-delay:.35s;}
+@keyframes knockRipple{0%{opacity:.9;transform:scale(.4);}100%{opacity:0;transform:scale(1.9);}}
+.dugout-bubble{animation:bubbleBob 1.7s ease-in-out infinite;}
+.dugout-bubble.b2{animation-delay:.5s;}
+@keyframes bubbleBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-3px);}}
+.dugout-mgr-head{animation:mgrLookAway 3.2s ease-in-out infinite;transform-origin:240px 20px;}
+@keyframes mgrLookAway{0%,100%{transform:rotate(0deg);}50%{transform:rotate(6deg);}}
+
+/* ---------- 5. Tug-of-War (Closest Race & Smart H2H Rival) ---------- */
+.tug-scene{margin:8px 0 4px;border-radius:12px;background:linear-gradient(180deg, rgba(13,7,21,.65), rgba(23,15,38,.45));border:1px solid rgba(48,31,69,.85);padding:4px 6px;overflow:hidden;}
+.tug-scene svg{width:100%;height:58px;display:block;}
+.tug-rig{animation:tugHeave 1.8s ease-in-out infinite;}
+@keyframes tugHeave{0%,100%{transform:translateX(-3.5px);}50%{transform:translateX(3.5px);}}
+.tug-spark{transform-box:fill-box;transform-origin:center;animation:sparkPop .9s ease-out infinite;}
+.tug-spark.s2{animation-delay:.3s;}
+.tug-spark.s3{animation-delay:.6s;}
+@keyframes sparkPop{0%{opacity:0;transform:scale(.3) translateY(0);}30%{opacity:1;}100%{opacity:0;transform:scale(1.2) translateY(-9px);}}
+
+/* ---------- 6. What-If FLIP Table + Time-Warp Scanline ---------- */
+.wi-table-wrap{position:relative;overflow:hidden;border-radius:10px;}
+.wi-scanline{position:absolute;left:0;right:0;top:-16px;height:14px;background:linear-gradient(180deg, transparent, rgba(0,229,255,.42), rgba(255,46,146,.28), transparent);pointer-events:none;z-index:5;opacity:0;}
+.wi-scanline.sweep{animation:wiWarpSweep .62s cubic-bezier(.22,1,.36,1) forwards;}
+@keyframes wiWarpSweep{0%{top:-16px;opacity:.95;}100%{top:102%;opacity:0;}}
+.wi-row{will-change:transform;}
+.wi-row.wi-enter{animation:wiRowEnter .38s ease both;}
+@keyframes wiRowEnter{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+.wi-row.wi-flash-up{animation:wiFlashUp .7s ease;}
+.wi-row.wi-flash-down{animation:wiFlashDown .7s ease;}
+@keyframes wiFlashUp{0%{background:rgba(57,255,136,.22);}100%{background:transparent;}}
+@keyframes wiFlashDown{0%{background:rgba(255,77,109,.22);}100%{background:transparent;}}
+
+/* ---------- 7. FPL Court Swinging Gavel Slam + Ink Stamp ---------- */
+.court-gavel-stage{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(13,7,21,.68);border:1px solid var(--line);overflow:hidden;}
+.court-gavel-svg{width:64px;height:46px;flex-shrink:0;overflow:visible;}
+.gavel-arm{transform-origin:14px 34px;transform:rotate(-42deg);}
+.court-gavel-stage.slam .gavel-arm{animation:gavelSlam .62s cubic-bezier(.22,1,.36,1) forwards;}
+@keyframes gavelSlam{0%{transform:rotate(-48deg);}52%{transform:rotate(8deg);}68%{transform:rotate(-6deg);}84%{transform:rotate(3deg);}100%{transform:rotate(0deg);}}
+.gavel-ring{transform-box:fill-box;transform-origin:center;opacity:0;}
+.court-gavel-stage.slam .gavel-ring{animation:gavelShock .6s ease-out .3s forwards;}
+@keyframes gavelShock{0%{opacity:.95;transform:scale(.35);}100%{opacity:0;transform:scale(2.1);}}
+.court-stamp-wrap{flex:1;display:flex;justify-content:center;align-items:center;}
+.court-ink-stamp{display:inline-block;font-family:var(--font-m);font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:5px 14px;border-radius:6px;border:2.5px solid currentColor;transform:rotate(-7deg);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08);}
+.court-ink-stamp.guilty{color:var(--red);background:rgba(255,77,109,.12);text-shadow:0 0 12px rgba(255,77,109,.45);}
+.court-ink-stamp.innocent{color:var(--green);background:rgba(57,255,136,.12);text-shadow:0 0 12px rgba(57,255,136,.45);}
+.court-ink-stamp.hung{color:var(--muted);background:rgba(255,255,255,.05);}
+.court-gavel-stage.slam .court-ink-stamp{animation:stampSlam .52s cubic-bezier(.18,1.5,.38,1) .28s both;}
+@keyframes stampSlam{0%{opacity:0;transform:scale(2.1) rotate(-18deg);}70%{opacity:1;transform:scale(.92) rotate(-5deg);}100%{opacity:1;transform:scale(1) rotate(-7deg);}}
+
+/* ---------- 8. Prize Pot Filling Coin Vault ---------- */
+.prize-hero-flex{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;}
+.prize-vault-wrap{width:62px;height:78px;flex-shrink:0;position:relative;}
+.prize-vault-svg{width:100%;height:100%;display:block;overflow:visible;}
+.vault-drop-coin{opacity:0;animation:vaultCoinDrop 2.4s cubic-bezier(.55,.05,.67,.19) infinite;}
+.vault-drop-coin.c2{animation-delay:.48s;}
+.vault-drop-coin.c3{animation-delay:.96s;}
+.vault-drop-coin.c4{animation-delay:1.44s;}
+.vault-drop-coin.c5{animation-delay:1.92s;}
+@keyframes vaultCoinDrop{0%{opacity:0;transform:translateY(-20px) scale(.85);}18%{opacity:1;}78%{opacity:1;transform:translateY(var(--drop-y, 26px)) scale(1);}88%{opacity:.7;transform:translateY(calc(var(--drop-y, 26px) - 3px)) scale(1.06);}100%{opacity:0;transform:translateY(var(--drop-y, 26px)) scale(.95);}}
+.vault-shimmer{animation:vaultGlow 2.8s ease-in-out infinite;}
+@keyframes vaultGlow{0%,100%{opacity:.22;}50%{opacity:.48;}}
+
+/* ---------- 9. Miracle Week Rocket Trajectory ---------- */
+.mir-label{display:inline-flex;align-items:center;gap:6px;}
+.mir-rocket{width:34px;height:22px;display:inline-block;flex-shrink:0;overflow:visible;}
+.mir-rocket.r-real .rkt-body{animation:rocketCruise 1.8s ease-in-out infinite;}
+.mir-rocket.r-real .rkt-flame{transform-box:fill-box;transform-origin:right center;animation:flamePulse .35s ease-in-out infinite;}
+@keyframes rocketCruise{0%,100%{transform:translate(0,0);}50%{transform:translate(3px,-1.5px);}}
+@keyframes flamePulse{0%,100%{transform:scaleX(.85);}50%{transform:scaleX(1.25);}}
+.mir-rocket.r-tough .rkt-body{animation:rocketRattle .32s ease-in-out infinite;}
+.mir-rocket.r-tough .rkt-smoke{animation:smokePuff 1.1s ease-out infinite;}
+.mir-rocket.r-tough .rkt-smoke.s2{animation-delay:.55s;}
+@keyframes rocketRattle{0%,100%{transform:translate(0,0) rotate(-2deg);}50%{transform:translate(1px,-1.5px) rotate(3deg);}}
+@keyframes smokePuff{0%{opacity:.85;transform:translate(0,0) scale(.6);}100%{opacity:0;transform:translate(-8px,4px) scale(1.5);}}
+.mir-rocket.r-miracle .rkt-body{animation:rocketChute 2.4s ease-in-out infinite;transform-origin:17px 8px;}
+@keyframes rocketChute{0%,100%{transform:translateY(-1px) rotate(-9deg);}50%{transform:translateY(2.5px) rotate(9deg);}}
+
 </style>
 </head>
 <body>
@@ -2195,10 +2325,13 @@ async function renderFixtures(gw){
       : (f.kickoff ? fmtNPT(new Date(f.kickoff), { hour:"numeric", minute:"2-digit" }) : "TBD");
     const ins = (!f.finished && weatherOn) ? insightsMap[f.id] : null;
     const icon = ins && WEATHER_ICON[ins.tag] ? WEATHER_ICON[ins.tag] : "";
+    const weatherBadge = icon
+      ? `<span class="fx-weather w-${escapeHtml(ins.tag)}" title="${escapeHtml(ins.label || '')}"><span class="w-ic">${icon}</span></span> `
+      : "";
     rows.push(`
     <div class="fixture-row" data-fidx="${idx}">
       <div class="fx-team home"><div class="fx-badge">${crestSvg(f.home, "fxh" + fUid)}</div><span class="code">${escapeHtml(f.home)}</span></div>
-      <div class="fx-mid ${f.finished ? "" : "upcoming"}">${icon ? `<span class="fx-weather" title="${escapeHtml(ins.label || '')}">${icon}</span> ` : ""}${escapeHtml(mid)}</div>
+      <div class="fx-mid ${f.finished ? "" : "upcoming"}">${weatherBadge}${escapeHtml(mid)}</div>
       <div class="fx-team away"><div class="fx-badge">${crestSvg(f.away, "fxa" + fUid)}</div><span class="code">${escapeHtml(f.away)}</span></div>
     </div>`);
   });
@@ -2354,10 +2487,30 @@ function pitchMarkingsSvg(){
   </svg>`;
 }
 let pvUid = 0;
-function renderPvJersey(elementId, pts, isCap, extraTag = ""){
+function renderPvJersey(elementId, pts, isCap, extraTag = "", rawPts = null, isGwComplete = false){
   pvUid++;
   const info = playerInfo(elementId);
-  return `<div class="pv-jersey ${isCap ? "cap-badge" : ""}" data-element="${elementId}">
+  const basePts = rawPts != null ? rawPts : pts;
+  const isHaul = isCap && basePts >= 10;
+  const isBlank = isCap && ((basePts > 0 && basePts <= 2) || (isGwComplete && basePts <= 2));
+  const moodCls = isHaul ? "cap-haul" : isBlank ? "cap-blank" : "";
+  const moodOverlay = isHaul
+    ? `<svg class="pv-cap-crown" viewBox="0 0 28 20" aria-hidden="true">
+        <path d="M3 16 L5 6 L10 11 L14 3 L18 11 L23 6 L25 16 Z" fill="#FFD23F" stroke="#FFF4C2" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="14" cy="2.5" r="1.6" fill="#FFFFFF"/>
+        <circle cx="5" cy="5.5" r="1.2" fill="#FFFFFF"/>
+        <circle cx="23" cy="5.5" r="1.2" fill="#FFFFFF"/>
+      </svg>
+      <span class="pv-mote m1"></span><span class="pv-mote m2"></span><span class="pv-mote m3"></span>`
+    : isBlank
+    ? `<svg class="pv-cap-cloud" viewBox="0 0 34 24" aria-hidden="true">
+        <path d="M9 14 H25 C28 14 30 12 30 9.5 C30 7.2 28.2 5.4 25.8 5.2 C25 2.6 22.5 1 19.6 1 C16.4 1 13.8 3.2 13.3 6.2 C10.4 6.4 8 8.3 8 10.7 C8 12.6 8.3 14 9 14 Z" fill="#6E618F" stroke="#9C8CC2" stroke-width="1"/>
+        <line class="rain-drop" x1="14" y1="15" x2="12.5" y2="19" stroke="#00E5FF" stroke-width="1.6" stroke-linecap="round"/>
+        <line class="rain-drop r2" x1="21" y1="15" x2="19.5" y2="19" stroke="#00E5FF" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>`
+    : "";
+  return `<div class="pv-jersey ${isCap ? "cap-badge" : ""} ${moodCls}" data-element="${elementId}">
+    ${moodOverlay}
     ${extraTag ? `<span class="pv-sub-tag">${escapeHtml(extraTag)}</span>` : ""}
     ${jerseySvg(info.team, "pv" + pvUid)}
     <div class="pv-label">
@@ -2387,7 +2540,8 @@ async function renderPitchStage(manager, gw, isSplit){
   squad.starting.forEach(p => { const pos = playerInfo(p.element).pos; (lines[posOrder[pos] ?? 2]).push(p); });
   const h = getHist(manager, gw);
   const zoneClass = ["gk","def","mid","fwd"];
-  const pitchHtml = lines.map((line,i) => `<div class="pv-zone ${zoneClass[i]}">${line.map(p => renderPvJersey(p.element, (p.pts ?? 0)*(p.multiplier || 1), p.isCaptain, p.autoSubIn ? "SUB" : p.vcActivated ? "VC" : "")).join("")}</div>`).join("");
+  const gwComplete = gw < GW_COUNT || IS_FINAL || ALL_MATCHES_FINISHED;
+  const pitchHtml = lines.map((line,i) => `<div class="pv-zone ${zoneClass[i]}">${line.map(p => renderPvJersey(p.element, (p.pts ?? 0)*(p.multiplier || 1), p.isCaptain, p.autoSubIn ? "SUB" : p.vcActivated ? "VC" : "", p.pts ?? 0, gwComplete)).join("")}</div>`).join("");
   const hitNote = h?.transferCost > 0 ? ` (-${h.transferCost} hit)` : "";
   return `
     <div class="pv-header-info">
@@ -2770,6 +2924,18 @@ async function renderAutopsyCard(){
   const data = snap.data();
   const paragraphs = String(data.text || "").split(/\n\n+/).map(p => `<p>${escapeHtml(p)}</p>`).join("");
   const headlineHtml = data.headline ? `<div class="autopsy-headline">${escapeHtml(data.headline)}</div>` : "";
+  const ecgHtml = `
+    <div class="autopsy-ecg-wrap" aria-hidden="true">
+      <div class="autopsy-ecg-head">
+        <span>GW${data.gw} Vital Signs</span>
+        <span class="autopsy-ecg-bpm"><span class="autopsy-ecg-dot"></span>FLATLINE</span>
+      </div>
+      <svg class="autopsy-ecg-svg" viewBox="0 0 360 36" preserveAspectRatio="none">
+        <path class="ecg-base" pathLength="100" d="M 0 21 L 42 21 L 49 17 L 54 21 L 60 21 L 64 26 L 70 5 L 76 31 L 81 21 L 118 21 L 125 18 L 130 21 L 136 21 L 140 25 L 146 7 L 152 29 L 157 21 L 360 21"/>
+        <path class="ecg-glow" pathLength="100" d="M 0 21 L 42 21 L 49 17 L 54 21 L 60 21 L 64 26 L 70 5 L 76 31 L 81 21 L 118 21 L 125 18 L 130 21 L 136 21 L 140 25 L 146 7 L 152 29 L 157 21 L 360 21"/>
+        <path class="ecg-beam" pathLength="100" d="M 0 21 L 42 21 L 49 17 L 54 21 L 60 21 L 64 26 L 70 5 L 76 31 L 81 21 L 118 21 L 125 18 L 130 21 L 136 21 L 140 25 L 146 7 L 152 29 L 157 21 L 360 21"/>
+      </svg>
+    </div>`;
   const hurtHtml = data.statThatHurts
     ? `<div class="autopsy-stat-hurt"><b>💀 The Stat That Hurts</b>${escapeHtml(data.statThatHurts)}</div>`
     : "";
@@ -2779,6 +2945,7 @@ async function renderAutopsyCard(){
       <div class="sub">Gameweek ${data.gw} recap${isFallback ? ` · GW${GW_COUNT} still underway` : ""}</div>
       ${headlineHtml}
       <div class="autopsy-text">${paragraphs}</div>
+      ${ecgHtml}
       ${hurtHtml}
     </div>`;
 }
@@ -3287,6 +3454,48 @@ document.getElementById("ownradar-pills").addEventListener("click", (e) => {
 });
 
 // ---------- INSIGHTS TAB: 5. Consolidated Title Race Hub ----------
+function renderTugOfWarSvg(ptsA, ptsB){
+  const diff = ptsA - ptsB;
+  const absGap = Math.abs(diff);
+  // Shift center knot toward the leader (left = A leads, right = B leads)
+  const shift = Math.max(-24, Math.min(24, -diff * 1.1));
+  const knotX = 160 + shift;
+  const intense = absGap <= 5;
+  const sparks = intense ? `
+    <g>
+      <circle class="tug-spark" cx="${knotX}" cy="24" r="2.2" fill="#FFD23F"/>
+      <circle class="tug-spark s2" cx="${knotX - 5}" cy="27" r="1.7" fill="#00E5FF"/>
+      <circle class="tug-spark s3" cx="${knotX + 5}" cy="27" r="1.7" fill="#FF2E92"/>
+    </g>` : "";
+  return `
+    <div class="tug-scene" aria-hidden="true">
+      <svg viewBox="0 0 320 58" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="tugRope" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FF2E92"/>
+            <stop offset="50%" stop-color="#FFD23F"/>
+            <stop offset="100%" stop-color="#00E5FF"/>
+          </linearGradient>
+        </defs>
+        <line x1="8" y1="50" x2="132" y2="50" stroke="rgba(255,46,146,.38)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="188" y1="50" x2="312" y2="50" stroke="rgba(0,229,255,.38)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 134 50 L 146 57 L 174 57 L 186 50" fill="rgba(255,77,109,.12)" stroke="rgba(255,77,109,.45)" stroke-width="1.2"/>
+        <line x1="160" y1="14" x2="160" y2="55" stroke="rgba(255,255,255,.15)" stroke-width="1" stroke-dasharray="3,3"/>
+        <g class="tug-rig">
+          <line x1="${58 + shift * 0.45}" y1="33" x2="${262 + shift * 0.45}" y2="33" stroke="url(#tugRope)" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="${knotX}" cy="33" r="4.5" fill="#FFD23F" stroke="#0D0715" stroke-width="1.4"/>
+          ${sparks}
+          <g transform="translate(${shift * 0.45}, 0)">
+            <circle cx="52" cy="18" r="5" fill="#FF2E92"/>
+            <path d="M50 24 L42 37 L35 49 M44 37 L53 49 M48 27 L64 33" stroke="#FF2E92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <circle cx="268" cy="18" r="5" fill="#00E5FF"/>
+            <path d="M270 24 L278 37 L285 49 M276 37 L267 49 M272 27 L256 33" stroke="#00E5FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </g>
+        </g>
+      </svg>
+    </div>`;
+}
+
 function renderTitleRaceHub(){
   const el = document.getElementById("titlerace-body");
   document.getElementById("race-chart-badge").innerHTML = newBadgeHtml("raceChart");
@@ -3332,7 +3541,7 @@ function renderTitleRaceHub(){
         <div class="h2h-vs">${best.gap} pt${best.gap===1?"":"s"}</div>
         <div class="h2h-side"><div class="nm">${escapeHtml(best.b.teamName)}</div><div class="pt">${best.b.totalPoints}</div></div>
       </div>
-      <div class="h2h-bar"><div class="a" style="width:${pctA}%"></div><div class="b"></div></div>
+      ${renderTugOfWarSvg(best.a.totalPoints, best.b.totalPoints)}
       <div style="margin-top:10px;">
         ${gaps.slice(1, 4).map(g => `<div class="mini-rank-row"><span class="n">#${g.pos}</span><span class="t">${escapeHtml(g.a.teamName)} vs ${escapeHtml(g.b.teamName)}</span><span class="v">${g.gap} pt${g.gap===1?"":"s"}</span></div>`).join("")}
       </div>`;
@@ -3563,7 +3772,51 @@ async function renderBenchPain(){
       <span class="t">${escapeHtml(r.m.teamName)}${pinned ? " (you)" : ""}</span>
       <span class="v" style="color:var(--red)">-${r.lost} pts</span>
     </div>`;
-  el.innerHTML = top.map((r,i) => rowHtml(r, i, me && r.m.id === me.id)).join("") +
+  const topLost = ranked[0]?.lost || 0;
+  const secondLost = ranked[1]?.lost || 0;
+  const knockSpd = topLost >= 50 ? "0.75s" : topLost >= 25 ? "1.05s" : "1.35s";
+  const dugoutHtml = `
+    <div class="bench-dugout" style="--knock-spd:${knockSpd}" aria-hidden="true">
+      <svg viewBox="0 0 320 56" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="dgGlass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.16"/>
+            <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#FF2E92" stop-opacity="0.14"/>
+          </linearGradient>
+        </defs>
+        <rect x="8" y="8" width="182" height="44" rx="8" fill="url(#dgGlass)" stroke="rgba(0,229,255,.45)" stroke-width="1.3"/>
+        <line x1="22" y1="10" x2="36" y2="50" stroke="rgba(255,255,255,.1)" stroke-width="3"/>
+        <line x1="158" y1="10" x2="172" y2="50" stroke="rgba(255,255,255,.08)" stroke-width="2"/>
+        <g class="dugout-inmate-1">
+          <circle cx="58" cy="25" r="5" fill="#FF4D6D"/>
+          <path d="M58 31 L58 43 M58 35 L48 29 M58 35 L70 26 M58 43 L52 50 M58 43 L64 50" stroke="#FF4D6D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </g>
+        <circle class="dugout-ripple" cx="72" cy="25" r="4" fill="none" stroke="#FF4D6D" stroke-width="1.4"/>
+        <g class="dugout-bubble">
+          <rect x="20" y="12" width="28" height="13" rx="6" fill="rgba(255,77,109,.25)" stroke="#FF4D6D" stroke-width=".9"/>
+          <text x="34" y="21" font-family="JetBrains Mono,monospace" font-size="8" font-weight="700" fill="#FFD23F" text-anchor="middle">+${topLost || 12}</text>
+        </g>
+        <g class="dugout-inmate-2">
+          <circle cx="122" cy="26" r="4.8" fill="#00E5FF"/>
+          <path d="M122 31 L122 43 M122 35 L112 27 M122 35 L134 26 M122 43 L116 50 M122 43 L128 50" stroke="#00E5FF" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </g>
+        <circle class="dugout-ripple r2" cx="136" cy="25" r="4" fill="none" stroke="#00E5FF" stroke-width="1.4"/>
+        <g class="dugout-bubble b2">
+          <rect x="148" y="13" width="32" height="13" rx="6" fill="rgba(0,229,255,.2)" stroke="#00E5FF" stroke-width=".9"/>
+          <text x="164" y="22" font-family="JetBrains Mono,monospace" font-size="8" font-weight="700" fill="#F5EEFF" text-anchor="middle">+${secondLost || 9}</text>
+        </g>
+        <g>
+          <g class="dugout-mgr-head">
+            <circle cx="244" cy="20" r="5.5" fill="#9C8CC2"/>
+            <text x="262" y="18" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#9C8CC2">?</text>
+          </g>
+          <path d="M244 26 L244 41 M244 31 L256 35 M244 41 L239 51 M244 41 L250 51" stroke="#9C8CC2" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <rect x="255" y="30" width="9" height="11" rx="1.5" fill="#2A1D42" stroke="#FFD23F" stroke-width="1"/>
+        </g>
+      </svg>
+    </div>`;
+  el.innerHTML = dugoutHtml + top.map((r,i) => rowHtml(r, i, me && r.m.id === me.id)).join("") +
     (myIdx >= 5 ? rowHtml(ranked[myIdx], myIdx, true) : "");
 }
 
@@ -3605,11 +3858,17 @@ async function renderWhatIfSimulator(){
     bannerHtml = `<div class="sub">Pick your team identity (top-right) to test "Just Me", or switch to "Apply to Whole League".</div>`;
   }
 
+  // FLIP First: snapshot current row positions before DOM update
+  const prevTops = new Map();
+  el.querySelectorAll(".wi-row[data-wi-id]").forEach(row => {
+    prevTops.set(row.dataset.wiId, row.getBoundingClientRect().top);
+  });
+
   const rowHtml = (x, idx, pinned = false) => {
     const move = x.realRank - (idx + 1);
     const cls = move > 0 ? "up" : move < 0 ? "down" : "flat";
     const moveStr = move > 0 ? `▲${move}` : move < 0 ? `▼${Math.abs(move)}` : "–";
-    return `<div class="wi-row ${pinned ? "pinned-me" : ""}">
+    return `<div class="wi-row ${pinned ? "pinned-me" : ""}" data-wi-id="${x.m.id}">
       <span style="font-family:var(--font-m);color:var(--muted)">${idx + 1}</span>
       <span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(x.m.teamName)}${pinned ? " (you)" : ""}</span>
       <span class="wi-move ${cls}">${moveStr}</span>
@@ -3620,9 +3879,42 @@ async function renderWhatIfSimulator(){
   const mySimIdx = me ? simulated.findIndex(x => x.m.id === me.id) : -1;
   el.innerHTML = `
     ${bannerHtml}
-    ${simulated.slice(0, 7).map((x,i) => rowHtml(x, i, me && x.m.id === me.id)).join("")}
-    ${mySimIdx >= 7 ? rowHtml(simulated[mySimIdx], mySimIdx, true) : ""}
+    <div class="wi-table-wrap">
+      <div class="wi-scanline" id="wi-scanline"></div>
+      ${simulated.slice(0, 7).map((x,i) => rowHtml(x, i, me && x.m.id === me.id)).join("")}
+      ${mySimIdx >= 7 ? rowHtml(simulated[mySimIdx], mySimIdx, true) : ""}
+    </div>
     <div class="tap-more" id="wi-see-all">view full simulated ${simulated.length}-team table →</div>`;
+
+  // FLIP Last -> Invert -> Play + Time-Warp Scanline
+  if(prevTops.size > 0){
+    const scanEl = document.getElementById("wi-scanline");
+    if(scanEl){ scanEl.classList.remove("sweep"); void scanEl.offsetWidth; scanEl.classList.add("sweep"); }
+    const movingRows = [];
+    el.querySelectorAll(".wi-row[data-wi-id]").forEach(row => {
+      const oldTop = prevTops.get(row.dataset.wiId);
+      if(oldTop === undefined){
+        row.classList.add("wi-enter");
+        return;
+      }
+      const deltaY = oldTop - row.getBoundingClientRect().top;
+      if(Math.abs(deltaY) > 1){
+        row.style.transition = "none";
+        row.style.transform = `translateY(${deltaY}px)`;
+        movingRows.push({ row, deltaY });
+      }
+    });
+    if(movingRows.length){
+      void el.offsetHeight;
+      requestAnimationFrame(() => {
+        movingRows.forEach(({ row, deltaY }) => {
+          row.style.transition = "transform .56s cubic-bezier(.22,1,.36,1)";
+          row.style.transform = "";
+          row.classList.add(deltaY > 0 ? "wi-flash-up" : "wi-flash-down");
+        });
+      });
+    }
+  }
 
   document.getElementById("wi-see-all")?.addEventListener("click", () => {
     openSheet(`
@@ -3787,18 +4079,47 @@ function renderCourtHeaderAndExhibits(d){
     ${exhibitsHtml}`;
 }
 
-function renderCourtOutcomeBox(d, votes){
+let justVotedCourtGw = null;
+function playGavelThud(){
+  try{
+    tone(110, 0.28, 0.12, "triangle", 0.16);
+    tone(62, 0.30, 0.18, "sine", 0.2);
+  }catch{}
+}
+function renderCourtGavelStage(votes, animateSlam = true){
   const v = courtVerdict(votes);
+  if(v.total === 0) return "";
+  const stampText = v.cls === "guilty" ? "GUILTY" : v.cls === "innocent" ? "ACQUITTED" : "HUNG JURY";
+  return `
+    <div class="court-gavel-stage ${animateSlam ? "slam" : ""}">
+      <svg class="court-gavel-svg" viewBox="0 0 70 50" aria-hidden="true">
+        <rect x="34" y="38" width="26" height="7" rx="2.5" fill="#463166" stroke="#9C8CC2" stroke-width="1"/>
+        <ellipse class="gavel-ring" cx="47" cy="38" rx="12" ry="4" fill="none" stroke="${v.cls === "guilty" ? "#FF4D6D" : "#39FF88"}" stroke-width="1.8"/>
+        <g class="gavel-arm">
+          <rect x="12" y="31" width="32" height="5" rx="2.5" fill="#C48F5A"/>
+          <rect x="38" y="22" width="14" height="22" rx="3" fill="#FFD23F" stroke="#7A4B1E" stroke-width="1.3"/>
+          <line x1="38" y1="26" x2="52" y2="26" stroke="#7A4B1E" stroke-width="1.2"/>
+          <line x1="38" y1="40" x2="52" y2="40" stroke="#7A4B1E" stroke-width="1.2"/>
+        </g>
+      </svg>
+      <div class="court-stamp-wrap">
+        <span class="court-ink-stamp ${v.cls}">${stampText}</span>
+      </div>
+    </div>`;
+}
+function renderCourtOutcomeBox(d, votes, animateSlam = true){
+  const v = courtVerdict(votes);
+  const gavelHtml = renderCourtGavelStage(votes, animateSlam);
   if(v.cls === "guilty" && d.proposedSentence){
-    return `<div class="court-sentence-box guilty"><b>🔨 Proposed Sentence</b>${escapeHtml(d.proposedSentence)}</div>`;
+    return `${gavelHtml}<div class="court-sentence-box guilty"><b>🔨 Proposed Sentence</b>${escapeHtml(d.proposedSentence)}</div>`;
   }
   if(v.cls === "innocent" && d.acquittalNote){
-    return `<div class="court-sentence-box innocent"><b>🕊️ Acquittal Note</b>${escapeHtml(d.acquittalNote)}</div>`;
+    return `${gavelHtml}<div class="court-sentence-box innocent"><b>🕊️ Acquittal Note</b>${escapeHtml(d.acquittalNote)}</div>`;
   }
   if(v.total === 0 && d.proposedSentence){
     return `<div class="court-sentence-box guilty" style="opacity:.8"><b>🔨 Sentence If Convicted</b>${escapeHtml(d.proposedSentence)}</div>`;
   }
-  return "";
+  return gavelHtml;
 }
 
 async function renderFplCourt(){
@@ -3846,6 +4167,8 @@ async function renderFplCourt(){
           await setDoc(doc(db, `courtBallots/gw${displayGw}_${me.id}`), {
             gw: displayGw, entryId: me.id, teamName: me.teamName, vote: v, votedAt: serverTimestamp(),
           });
+          justVotedCourtGw = displayGw;
+          playGavelThud();
           courtArchiveLoaded = false;
           renderFplCourt();
         } catch(err){
@@ -3948,6 +4271,7 @@ function renderSmartDerbyHtml(targetMgr){
         ${formStripHtml(rival)}
       </div>
     </div>
+    ${renderTugOfWarSvg(targetMgr.totalPoints, rival.totalPoints)}
     <div class="derby-stat">
       Season H2H: <b>${h2h.wins}W – ${h2h.draws}D – ${h2h.losses}L</b> · Gap: <b>${gap >= 0 ? "+" : ""}${gap} pts</b>
     </div>`;
@@ -4321,9 +4645,49 @@ async function renderPrize(){
   const useGross = cfg.gwWinnerMode === "gross";
   const midRank = Math.max(4, Math.min(managers.length || 35, cfg.midTableRank || 17));
 
+  const lastConfirmedForVault = IS_FINAL ? GW_COUNT : Math.max(0, GW_COUNT - 1);
+  const confirmedPaidOut = cfg.perMW * lastConfirmedForVault;
+  const fillPct = Math.max(8, Math.min(92, Math.round((confirmedPaidOut / Math.max(cfg.totalCollected, 1)) * 100)));
+  const stackH = Math.round((fillPct / 100) * 48);
+  const stackY = 66 - stackH;
+  const coinLayers = [];
+  for(let cy = 62; cy >= stackY + 4; cy -= 5){
+    coinLayers.push(`<ellipse cx="31" cy="${cy}" rx="17" ry="4" fill="#FFD23F" stroke="#B87A00" stroke-width="1"/>`);
+  }
+  const dropDist = Math.max(12, stackY - 10);
   document.getElementById("prize-hero").innerHTML = `
-    <div class="amount">₹${cfg.totalCollected.toLocaleString()}</div>
-    <div class="sub">Total pot · ₹${cfg.perMW}/GW (${useGross ? "Gross" : "Net"} pts, split on ties) + Season Prizes</div>`;
+    <div class="prize-hero-flex">
+      <div class="prize-vault-wrap" aria-hidden="true">
+        <svg class="prize-vault-svg" viewBox="0 0 62 78">
+          <defs>
+            <linearGradient id="vaultGlass" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.22"/>
+              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#FF2E92" stop-opacity="0.2"/>
+            </linearGradient>
+            <clipPath id="vaultClip"><rect x="11" y="14" width="40" height="54" rx="8"/></clipPath>
+          </defs>
+          <rect x="11" y="14" width="40" height="54" rx="8" fill="url(#vaultGlass)" stroke="rgba(255,210,63,.5)" stroke-width="1.4"/>
+          <g clip-path="url(#vaultClip)">
+            <rect class="vault-shimmer" x="11" y="${stackY}" width="40" height="${stackH + 6}" fill="rgba(255,210,63,.16)"/>
+            ${coinLayers.join("")}
+            <circle class="vault-drop-coin" style="--drop-y:${dropDist}px" cx="25" cy="14" r="4" fill="#FFD23F" stroke="#FFF4C2" stroke-width="1"/>
+            <circle class="vault-drop-coin c2" style="--drop-y:${dropDist}px" cx="37" cy="14" r="3.8" fill="#FFB800" stroke="#FFF4C2" stroke-width="1"/>
+            <circle class="vault-drop-coin c3" style="--drop-y:${dropDist}px" cx="31" cy="14" r="4.2" fill="#FFD23F" stroke="#FFF4C2" stroke-width="1"/>
+            <circle class="vault-drop-coin c4" style="--drop-y:${dropDist}px" cx="27" cy="14" r="3.6" fill="#FFB800" stroke="#FFF4C2" stroke-width="1"/>
+            <circle class="vault-drop-coin c5" style="--drop-y:${dropDist}px" cx="35" cy="14" r="4" fill="#FFD23F" stroke="#FFF4C2" stroke-width="1"/>
+          </g>
+          <rect x="18" y="8" width="26" height="6" rx="3" fill="#2A1D42" stroke="#FFD23F" stroke-width="1.2"/>
+          <line x1="16" y1="20" x2="16" y2="62" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-linecap="round"/>
+          <text x="31" y="76" font-family="JetBrains Mono,monospace" font-size="8" font-weight="700" fill="#FFD23F" text-anchor="middle">${fillPct}% PAID</text>
+        </svg>
+      </div>
+      <div style="text-align:left;min-width:170px;">
+        <div class="amount">₹${cfg.totalCollected.toLocaleString()}</div>
+        <div class="sub">Total pot · ₹${confirmedPaidOut.toLocaleString()} confirmed out</div>
+        <div class="sub" style="margin-top:2px;">₹${cfg.perMW}/GW (${useGross ? "Gross" : "Net"} pts, split on ties) + Season Prizes</div>
+      </div>
+    </div>`;
   document.getElementById("prize-budget-note").textContent = b.remaining >= 0
     ? `₹${b.remaining.toLocaleString()} left unallocated after 38 GW prizes + season payouts.`
     : `⚠️ Over budget by ₹${Math.abs(b.remaining).toLocaleString()}.`;
@@ -4417,11 +4781,39 @@ function renderMiracleWeek(){
       const targetM = sorted[t - 1];
       const gap = targetM.totalPoints - myTotal;
       const needPerGw = Math.ceil(gap / remaining);
-      const label = needPerGw <= 5 ? "🟢 Realistic" : needPerGw <= 12 ? "🟡 Tough" : "🔴 Miracle";
+      const tier = needPerGw <= 5 ? "real" : needPerGw <= 12 ? "tough" : "miracle";
+      const labelTxt = tier === "real" ? "Realistic" : tier === "tough" ? "Tough" : "Miracle";
+      const labelColor = tier === "real" ? "var(--green)" : tier === "tough" ? "var(--gold)" : "var(--red)";
+      const rocketSvg = tier === "real"
+        ? `<svg class="mir-rocket r-real" viewBox="0 0 36 22" aria-hidden="true">
+            <circle cx="32" cy="6" r="2.2" fill="#FFD23F"/>
+            <g class="rkt-body">
+              <path class="rkt-flame" d="M10 13 L3 15 L9 17 Z" fill="#00E5FF"/>
+              <path d="M10 11 L22 7 L25 11 L13 16 Z" fill="#39FF88" stroke="#E8FFF2" stroke-width=".8"/>
+              <circle cx="19" cy="10.5" r="1.4" fill="#0D0715"/>
+            </g>
+          </svg>`
+        : tier === "tough"
+        ? `<svg class="mir-rocket r-tough" viewBox="0 0 36 22" aria-hidden="true">
+            <circle class="rkt-smoke" cx="8" cy="15" r="2.3" fill="rgba(180,165,210,.65)"/>
+            <circle class="rkt-smoke s2" cx="6" cy="12" r="1.8" fill="rgba(255,210,63,.55)"/>
+            <g class="rkt-body">
+              <path d="M12 10 L24 8 L26 12 L14 15 Z" fill="#FFD23F" stroke="#FFF4C2" stroke-width=".8"/>
+              <circle cx="20" cy="11" r="1.4" fill="#0D0715"/>
+            </g>
+          </svg>`
+        : `<svg class="mir-rocket r-miracle" viewBox="0 0 36 22" aria-hidden="true">
+            <g class="rkt-body">
+              <path d="M10 9 Q18 1 26 9 Z" fill="rgba(255,77,109,.85)" stroke="#FFD6E0" stroke-width=".8"/>
+              <line x1="12" y1="9" x2="17" y2="15" stroke="#9C8CC2" stroke-width=".8"/>
+              <line x1="24" y1="9" x2="19" y2="15" stroke="#9C8CC2" stroke-width=".8"/>
+              <path d="M15 14 L21 14 L18 20 Z" fill="#FF4D6D"/>
+            </g>
+          </svg>`;
       return `<div class="miracle-row">
         <div class="mir-target">Top ${t} <span style="color:var(--muted);font-size:10px">(${escapeHtml(targetM.teamName)})</span></div>
         <div class="mir-need">-${gap} behind · +${needPerGw}/GW</div>
-        <div class="mir-label">${label}</div>
+        <div class="mir-label" style="color:${labelColor}">${rocketSvg}<span>${labelTxt}</span></div>
       </div>`;
     }).join("");
 }
