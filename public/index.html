@@ -1766,6 +1766,124 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
 .skel-row.w80{width:80%;} .skel-row.w65{width:65%;} .skel-row.w92{width:92%;}
 @keyframes skelShimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
 
+
+/* =====================================================================
+   V12: 5-TIER FIXTURE WEATHER + INTERACTIVE STADIUM SQUAD OVERHAUL
+   ===================================================================== */
+
+/* 1. New Weather Icons: Storm (Chaos/Injury) & Mild (Tactical Clash) */
+.fx-weather.w-storm .w-ic{display:inline-block;animation:stormJolt 1.7s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(176,120,255,.75));}
+.fx-weather.w-storm::after{content:'';position:absolute;bottom:0;left:50%;width:4px;height:6px;background:#FFD23F;clip-path:polygon(45% 0,100% 0,55% 48%,90% 48%,20% 100%,42% 54%,10% 54%);animation:boltFlash 1.5s ease-in-out infinite;pointer-events:none;}
+@keyframes stormJolt{0%,86%,100%{transform:translate(0,0);}90%{transform:translate(-1px,-1px) scale(1.1);}94%{transform:translate(1px,1px);}}
+.fx-weather.w-mild .w-ic{display:inline-block;animation:mildFloat 2.8s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(255,210,63,.45));}
+@keyframes mildFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
+
+/* 2. Pitch View Topbar GW Stepper */
+.pv-gw-nav{display:flex;align-items:center;gap:5px;flex:1;min-width:0;}
+.pv-gw-step{width:30px;height:32px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s, border-color .15s;}
+.pv-gw-step:hover:not(:disabled){background:rgba(0,229,255,.14);border-color:var(--accent2);}
+.pv-gw-step:disabled{opacity:.3;cursor:default;}
+
+/* 3. Broadcast Matchday HUD Header */
+.pv-hud-card{margin:10px 10px 8px;padding:12px 13px;border-radius:16px;background:linear-gradient(135deg, color-mix(in srgb, var(--pv-c1, #FF2E92) 22%, #130B24), rgba(18,10,32,.92) 58%, color-mix(in srgb, var(--pv-c2, #00E5FF) 16%, #130B24));border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px rgba(0,0,0,.45);}
+.pv-hud-top{display:flex;align-items:center;gap:10px;}
+.pv-hud-av{width:42px;height:42px;border-radius:12px;background:var(--panel);border:1.5px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:3px;font-family:var(--font-d);font-weight:800;font-size:14px;color:#0D0715;flex-shrink:0;}
+.pv-hud-av:not(.has-crest){background:var(--grad);}
+.pv-hud-meta{flex:1;min-width:0;}
+.pv-hud-name{font-family:var(--font-d);font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pv-hud-sub{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;}
+.pv-form-pill{font-family:var(--font-m);font-size:9.5px;font-weight:700;padding:1.5px 6px;border-radius:7px;background:rgba(0,229,255,.15);color:var(--accent2);border:1px solid rgba(0,229,255,.32);}
+.pv-chip-pill{font-family:var(--font-m);font-size:9.5px;font-weight:800;padding:1.5px 7px;border-radius:7px;background:linear-gradient(120deg, rgba(255,210,63,.25), rgba(255,46,146,.22));color:var(--gold);border:1px solid rgba(255,210,63,.55);animation:chipBlink 2s ease-in-out infinite;}
+.pv-hud-scorebox{text-align:right;flex-shrink:0;}
+.pv-hud-pts{font-family:var(--font-m);font-size:24px;font-weight:800;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.pv-hud-pts-lbl{font-family:var(--font-m);font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+.pv-hud-kpis{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08);}
+.pv-kpi{flex:1;min-width:74px;background:rgba(9,5,18,.58);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:6px 8px;text-align:center;}
+.pv-kpi b{display:block;font-family:var(--font-m);font-size:12.5px;font-weight:800;}
+.pv-kpi span{display:block;font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:1px;}
+.pv-kpi.pos b{color:var(--green);}
+.pv-kpi.neg b{color:var(--red);}
+.pv-kpi.warn{border-color:rgba(255,77,109,.45);background:rgba(255,77,109,.1);}
+.pv-kpi.warn b{color:var(--red);}
+
+/* 4. Interactive Pitch Mode Toolbar & What-If Lab Banner */
+.pv-mode-bar{display:flex;align-items:center;gap:6px;padding:0 10px 8px;overflow-x:auto;}
+.pv-mode-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-family:var(--font-m);font-size:10.5px;font-weight:700;padding:6px 11px;border-radius:20px;border:1px solid var(--line);background:rgba(23,15,38,.85);color:var(--muted);cursor:pointer;transition:all .16s ease;}
+.pv-mode-btn:hover{border-color:rgba(0,229,255,.45);color:var(--text);}
+.pv-mode-btn.active{background:var(--grad);color:#0D0715;border-color:transparent;}
+.pv-mode-btn.tilt-on{border-color:var(--gold);color:var(--gold);background:rgba(255,210,63,.12);}
+
+.pv-whatif-banner{margin:0 10px 8px;padding:9px 11px;border-radius:12px;background:linear-gradient(120deg, rgba(255,46,146,.16), rgba(0,229,255,.12));border:1px solid rgba(0,229,255,.4);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;animation:dossierCardIn .25s ease;}
+.pv-wi-info{font-size:11px;line-height:1.35;flex:1;min-width:165px;}
+.pv-wi-info b{font-family:var(--font-m);color:var(--accent2);font-size:12px;}
+.pv-wi-actions{display:flex;gap:5px;flex-wrap:wrap;}
+.pv-wi-btn{font-family:var(--font-m);font-size:10px;font-weight:700;padding:5px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(13,7,21,.75);color:var(--text);cursor:pointer;}
+.pv-wi-btn.opt{background:var(--grad);color:#0D0715;border-color:transparent;}
+
+/* 5. Upgraded Stadium Pitch Geometry, 3D Tilt & LED Perimeter Hoardings */
+.pitch-stage{padding:4px 10px 6px;perspective:1050px;}
+.pitch-wrap{transition:transform .48s cubic-bezier(.22,1,.36,1), box-shadow .48s ease;transform-origin:center 35%;}
+.pitch-stage.is-3d .pitch-wrap{transform:rotateX(15deg) scale(.97);box-shadow:0 24px 48px rgba(0,0,0,.78), 0 0 24px rgba(0,229,255,.16);}
+.goal-scene{top:-1%;height:7%;width:40%;}
+.pv-zone.gk{top:6.8%;} .pv-zone.def{top:24%;} .pv-zone.mid{top:50%;} .pv-zone.fwd{top:75%;}
+
+.pv-jersey{transition:transform .22s cubic-bezier(.22,1.4,.36,1), filter .22s ease;}
+.pv-jersey:hover,.pv-jersey:active{transform:translateY(-4px) scale(1.06);z-index:12;}
+.pv-jersey.is-mvp .pv-label{border-color:rgba(255,210,63,.7);box-shadow:0 0 12px rgba(255,210,63,.32);}
+.pv-jersey.is-haul svg.jersey-svg{filter:drop-shadow(0 0 10px rgba(57,255,136,.65));}
+.pv-jersey.is-diff svg.jersey-svg{filter:drop-shadow(0 0 11px rgba(0,229,255,.85));}
+.pv-jersey.is-diff .pv-label{border-color:rgba(0,229,255,.65);}
+.pv-jersey.bench-missed .pv-label{border-color:rgba(255,77,109,.75);box-shadow:0 0 12px rgba(255,77,109,.35);}
+.pv-jersey.wi-selected{transform:translateY(-6px) scale(1.1);z-index:16;}
+.pv-jersey.wi-selected svg.jersey-svg{filter:drop-shadow(0 0 14px #FFD23F);}
+.pv-jersey.wi-selected .pv-label{border-color:#FFD23F;background:rgba(255,210,63,.22);}
+.pv-jersey.wi-swap-target .pv-label{border:1.5px dashed #39FF88;animation:wiTargetPulse 1.1s ease-in-out infinite;}
+@keyframes wiTargetPulse{0%,100%{box-shadow:0 0 0 0 rgba(57,255,136,.4);}50%{box-shadow:0 0 12px 2px rgba(57,255,136,.55);}}
+
+/* Color-coded Score Pill + Event Chips on Player Cards */
+.pv-jersey .pv-label{background:rgba(10,6,18,.92);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:3px 6px 4px;margin-top:2px;min-width:68px;backdrop-filter:blur(6px);}
+.pv-jersey .pp{font-size:14.5px;line-height:1.25;}
+.pv-jersey .pp.tier-haul{color:#FFD23F;text-shadow:0 0 8px rgba(255,210,63,.55);}
+.pv-jersey .pp.tier-ret{color:#39FF88;}
+.pv-jersey .pp.tier-mid{color:#00E5FF;}
+.pv-jersey .pp.tier-blank{color:#9C8CC2;}
+.pv-jersey .pp.tier-neg{color:#FF4D6D;}
+.pv-fix-pill{font-family:var(--font-m);font-size:9px;font-weight:700;padding:1.5px 4px;border-radius:5px;margin-top:2px;display:block;white-space:nowrap;}
+.pv-fix-pill.w{background:rgba(57,255,136,.16);color:#39FF88;}
+.pv-fix-pill.d{background:rgba(255,210,63,.16);color:#FFD23F;}
+.pv-fix-pill.l{background:rgba(255,77,109,.16);color:#FF4D6D;}
+.pv-fix-pill.u{background:rgba(0,229,255,.14);color:#00E5FF;}
+
+.pv-ev-strip{position:absolute;top:-6px;left:50%;transform:translateX(-50%);display:flex;gap:2px;z-index:5;pointer-events:none;white-space:nowrap;}
+.pv-ev-chip{font-family:var(--font-m);font-size:8px;font-weight:800;padding:1px 4px;border-radius:6px;background:rgba(13,7,21,.92);border:1px solid rgba(255,255,255,.22);color:#FFF;box-shadow:0 2px 6px rgba(0,0,0,.55);}
+.pv-ev-chip.g{border-color:#39FF88;color:#39FF88;}
+.pv-ev-chip.a{border-color:#00E5FF;color:#00E5FF;}
+.pv-ev-chip.b{border-color:#FFD23F;color:#FFD23F;}
+.pv-ev-chip.cs{border-color:#39FF88;color:#39FF88;}
+.pv-ev-chip.yc{background:#FFD23F;color:#0D0715;border-color:#FFF4C2;}
+.pv-ev-chip.rc{background:#FF4D6D;color:#FFF;border-color:#FFD6E0;}
+.pv-ev-chip.miss{background:#FF4D6D;color:#FFF;border-color:#FFD23F;animation:chipBlink 1s ease-in-out infinite;}
+.pv-ev-chip.diff{border-color:#00E5FF;color:#00E5FF;}
+
+.pv-wi-capbtn{position:absolute;top:-6px;right:-4px;width:20px;height:20px;border-radius:50%;border:1.5px solid #FFD23F;background:#170F26;color:#FFD23F;font-family:var(--font-m);font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:8;box-shadow:0 2px 8px rgba(0,0,0,.6);}
+.pv-wi-capbtn.is-c{background:#FFD23F;color:#0D0715;}
+
+/* 6. LED Perimeter Ad Hoarding & Living Mexican Wave Crowd */
+.pv-led-hoarding{margin:2px 10px 6px;height:22px;border-radius:6px;background:#07050C;border:1px solid rgba(0,229,255,.32);overflow:hidden;display:flex;align-items:center;box-shadow:inset 0 0 10px rgba(0,229,255,.15);}
+.pv-led-track{display:inline-flex;gap:24px;white-space:nowrap;font-family:var(--font-m);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);animation:tickerScroll 18s linear infinite;padding-left:10px;}
+.pv-led-track b{color:var(--gold);}
+.pv-seat{animation:crowdWave 3.2s ease-in-out infinite;}
+@keyframes crowdWave{0%,70%,100%{transform:translateY(0);opacity:.72;}82%{transform:translateY(-3.5px);opacity:1;filter:brightness(1.45);}}
+
+/* 7. Split Compare H2H Diff Strip */
+.pv-compare-hud{margin:8px 10px 4px;padding:9px 12px;border-radius:12px;background:linear-gradient(120deg, rgba(255,46,146,.14), rgba(13,7,21,.9), rgba(0,229,255,.14));border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--font-m);font-size:10.5px;}
+.pv-compare-hud b{color:var(--gold);}
+
+/* 8. Player Popup Ownership & Season Footer */
+.pp-meta-foot{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--font-m);font-size:10px;color:var(--muted);}
+.pp-own-tag{padding:2px 7px;border-radius:8px;background:rgba(0,229,255,.12);color:var(--accent2);border:1px solid rgba(0,229,255,.3);font-weight:700;}
+.pp-own-tag.diff{background:rgba(255,46,146,.14);color:#FF6EB4;border-color:rgba(255,46,146,.4);}
+
 </style>
 </head>
 <body>
@@ -1818,7 +1936,11 @@ main{padding:16px;max-width:1120px;margin:0 auto;}
   <div class="pv-topbar">
     <div class="pv-topbar-inner">
       <div class="pv-close" id="pv-close">✕</div>
-      <div class="pv-gwselect"><select id="pv-gw-select"></select></div>
+      <div class="pv-gw-nav">
+        <button class="pv-gw-step" id="pv-gw-prev" title="Previous GW">◀</button>
+        <div class="pv-gwselect"><select id="pv-gw-select"></select></div>
+        <button class="pv-gw-step" id="pv-gw-next" title="Next GW">▶</button>
+      </div>
       <button class="pv-compare-btn" id="pv-compare-btn">⇄ Compare</button>
     </div>
   </div>
@@ -2234,8 +2356,9 @@ function jerseySvg(teamCode, uid){
     <path d="M20 4 L8 15 L15 24 L20 19 L20 58 L44 58 L44 19 L49 24 L56 15 L44 4 L37 9 Q32 13 27 9 Z" fill="url(#sh${uid})" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/>
     ${stripeDefs}
     <path d="M20 4 L8 15 L15 24 L20 19 L20 58 L44 58 L44 19 L49 24 L56 15 L44 4 L37 9 Q32 13 27 9 Z" fill="url(#hl${uid})"/>
-    <path d="M27 9 Q32 15 37 9 L36 13 Q32 17 28 13 Z" fill="${t.s}" opacity=".9"/>
-    <text x="32" y="36" font-family="Sora, sans-serif" font-size="10" font-weight="800" fill="${t.s}" text-anchor="middle">${escapeHtml(teamCode||"")}</text>
+    <path d="M27 9 Q32 15 37 9 L36 13 Q32 17 28 13 Z" fill="${t.s}" opacity=".95"/>
+    <rect x="20.5" y="25.5" width="23" height="13" rx="4" fill="rgba(10,6,18,.78)" stroke="rgba(255,255,255,.28)" stroke-width=".8"/>
+    <text x="32" y="34.8" font-family="Sora, sans-serif" font-size="8.6" font-weight="800" fill="#FFFFFF" letter-spacing=".3" text-anchor="middle">${escapeHtml(teamCode||"")}</text>
   </svg>`;
 }
 
@@ -3520,7 +3643,7 @@ async function renderStandings(){
 
 // ---------- Fixtures Panel + AI Fixture Weather + Match Detail ----------
 const SEASON_LENGTH_GW = 38;
-const WEATHER_ICON = { hot:"🔥", upset:"⚠️", cold:"🧊" };
+const WEATHER_ICON = { hot:"🔥", upset:"⚠️", cold:"🧊", storm:"🌩️", mild:"🌤️" };
 
 function setFixturesViewGw(gw){
   fixturesViewGw = Math.max(1, Math.min(gw, SEASON_LENGTH_GW));
@@ -3544,30 +3667,52 @@ async function renderFixtures(gw){
     el.innerHTML = `<div class="sub" style="padding:14px;">No fixtures synced for GW${gw} yet.</div>`;
     return;
   }
-  let insightsMap = insightsDoc?.fixtures || null;
-  if(!insightsMap && weatherOn && teamStrengthData && Object.keys(teamStrengthData).length){
-    // Calibrated relative fallback from existing teamsMeta/strength until sync.js v2 generates AI previews
+  const rawInsights = insightsDoc?.fixtures || {};
+  const insightsMap = {};
+  if(weatherOn){
     const upcomingFx = fixtures.filter(f => !f.finished && f.kickoff !== null);
     const scoredFx = upcomingFx.map(f => {
-      const h = teamStrengthData[f.home], a = teamStrengthData[f.away];
-      if(!h || !a) return null;
-      const strRatio = (h.attackHome / Math.max(a.defenceAway, 800)) + (a.attackAway / Math.max(h.defenceHome, 800));
-      const mismatch = h.overallHome - a.overallAway;
-      return { f, strRatio, mismatch };
-    }).filter(Boolean);
+      const hS = teamStrengthData?.[f.home] || { overallHome:1100, attackHome:1100, defenceHome:1100 };
+      const aS = teamStrengthData?.[f.away] || { overallAway:1100, attackAway:1100, defenceAway:1100 };
+      const strRatio = (hS.attackHome / Math.max(aS.defenceAway, 800)) + (aS.attackAway / Math.max(hS.defenceHome, 800));
+      const mismatch = hS.overallHome - aS.overallAway;
+      const existing = rawInsights[f.id] || rawInsights[String(f.id)] || null;
+      const absCnt = (existing?.homeAbsentees?.length || 0) + (existing?.awayAbsentees?.length || 0);
+      return { f, strRatio, mismatch, existing, absCnt };
+    });
     const byAttack = [...scoredFx].sort((a,b) => b.strRatio - a.strRatio);
-    const hotSet = new Set(byAttack.slice(0, Math.min(2, scoredFx.length)).map(x => x.f.id));
-    const coldSet = new Set(byAttack.slice(-Math.min(2, scoredFx.length)).filter(x => x.strRatio < 1.92).map(x => x.f.id));
-    insightsMap = {};
+    const hotSet = new Set(byAttack.slice(0, Math.min(3, scoredFx.length)).map(x => x.f.id));
+    const coldSet = new Set(byAttack.slice(-Math.min(2, scoredFx.length)).map(x => x.f.id));
+    const defaultLabels = {
+      hot:"Goal fest", upset:"Upset alert", cold:"Cagey / CS watch",
+      storm:"Injury / chaos watch", mild:"Tactical clash",
+    };
+
     scoredFx.forEach(x => {
-      let tag = "none", label = "";
-      if(x.mismatch < -70){ tag = "upset"; label = "Upset alert"; }
-      else if(hotSet.has(x.f.id) || Math.abs(x.mismatch) > 220){ tag = "hot"; label = "Goal fest"; }
-      else if(coldSet.has(x.f.id)){ tag = "cold"; label = "Cagey / CS watch"; }
-      insightsMap[x.f.id] = { tag, label, blurb: `${clubName(x.f.home)} vs ${clubName(x.f.away)} — relative strength model (AI scout updates on next sync).`, source: "stats" };
+      const ex = x.existing || {};
+      let tag = WEATHER_ICON[ex.tag] ? ex.tag : null;
+      let label = tag && ex.label ? ex.label : "";
+      if(!tag){
+        if(x.mismatch < -55){ tag = "upset"; label = "Upset alert"; }
+        else if(hotSet.has(x.f.id) || Math.abs(x.mismatch) > 155){ tag = "hot"; label = Math.abs(x.mismatch) > 155 ? "Mismatch / goals" : "Goal fest"; }
+        else if(coldSet.has(x.f.id)){ tag = "cold"; label = "Cagey / CS watch"; }
+        else if(x.absCnt >= 3){ tag = "storm"; label = "Injury / chaos watch"; }
+        else { tag = "mild"; label = "Tactical clash"; }
+      }
+      const fallbackBlurb = `${clubName(x.f.home)} host ${clubName(x.f.away)} — ${label.toLowerCase()} based on attacking/defensive strength${x.absCnt ? ` & ${x.absCnt} injury doubts` : ""}.`;
+      insightsMap[x.f.id] = {
+        ...ex,
+        tag,
+        label: label || defaultLabels[tag],
+        blurb: (ex.blurb && String(ex.blurb).trim()) ? ex.blurb : fallbackBlurb,
+        homeForm: ex.homeForm || "—",
+        awayForm: ex.awayForm || "—",
+        homeAbsentees: ex.homeAbsentees || [],
+        awayAbsentees: ex.awayAbsentees || [],
+        source: ex.source || "stats",
+      };
     });
   }
-  insightsMap = insightsMap || {};
   const scheduled = fixtures.filter(f => f.kickoff !== null).sort((a,b) => new Date(a.kickoff) - new Date(b.kickoff));
   const postponed = fixtures.filter(f => f.kickoff === null);
   const ordered = [...scheduled, ...postponed];
@@ -3796,14 +3941,110 @@ function pitchMarkingsSvg(uid){
   </svg>`;
 }
 let pvUid = 0;
-function renderPvJersey(elementId, pts, isCap, extraTag = "", rawPts = null, isGwComplete = false){
+let pvViewMode = "pitch"; // "pitch" | "fixtures" | "whatif"
+let pvTilt3d = false;
+let pvWhatIfSquad = null; // { starting, bench, chip, capMult, origNet, origCapId, selectedSlot }
+
+function cloneSquadForWhatIf(squad, h){
+  const capObj = squad.starting.find(p => p.isCaptain);
+  const capMult = capObj?.multiplier >= 3 ? 3 : 2;
+  const origNet = h ? gwNetOf(h) : squad.starting.reduce((s,p) => s + (p.pts ?? 0) * (p.multiplier || 1), 0);
+  return {
+    starting: squad.starting.map(p => ({ ...p })),
+    bench: squad.bench.map(p => ({ ...p })),
+    chip: squad.chip || null,
+    capMult,
+    origNet,
+    origCapId: capObj?.element || null,
+    hitCost: h?.transferCost || 0,
+    selectedSlot: null, // { zone: "starting"|"bench", idx }
+  };
+}
+function isValidFplFormation(starting){
+  const counts = { GKP:0, DEF:0, MID:0, FWD:0 };
+  starting.forEach(p => { const pos = playerInfo(p.element).pos; if(counts[pos] != null) counts[pos]++; });
+  return counts.GKP === 1 && counts.DEF >= 3 && counts.DEF <= 5 && counts.MID >= 2 && counts.MID <= 5 && counts.FWD >= 1 && counts.FWD <= 3 && starting.length === 11;
+}
+function computeWhatIfScore(wi){
+  const startSum = wi.starting.reduce((s,p) => s + (p.pts ?? 0) * (p.isCaptain ? wi.capMult : 1), 0);
+  const benchSum = wi.chip === "bboost" ? wi.bench.reduce((s,p) => s + (p.pts ?? 0), 0) : 0;
+  return startSum + benchSum - wi.hitCost;
+}
+function computeOptimalSquadForWhatIf(wi){
+  const pool = [...wi.starting, ...wi.bench].map(p => ({ ...p, isCaptain:false, multiplier:1, _pos: playerInfo(p.element).pos }));
+  const byPos = { GKP:[], DEF:[], MID:[], FWD:[] };
+  pool.forEach(p => { (byPos[p._pos] || byPos.MID).push(p); });
+  Object.values(byPos).forEach(arr => arr.sort((a,b) => (b.pts ?? 0) - (a.pts ?? 0)));
+  if(!byPos.GKP.length) return;
+  const chosen = [byPos.GKP[0]];
+  chosen.push(...byPos.DEF.slice(0, 3), ...byPos.MID.slice(0, 2), ...byPos.FWD.slice(0, 1));
+  const usedIds = new Set(chosen.map(p => p.element));
+  const rem = pool.filter(p => !usedIds.has(p.element) && p._pos !== "GKP").sort((a,b) => (b.pts ?? 0) - (a.pts ?? 0));
+  const posCnt = { DEF: Math.min(3, byPos.DEF.length), MID: Math.min(2, byPos.MID.length), FWD: Math.min(1, byPos.FWD.length) };
+  const maxPos = { DEF:5, MID:5, FWD:3 };
+  for(const p of rem){
+    if(chosen.length >= 11) break;
+    if((posCnt[p._pos] || 0) < (maxPos[p._pos] || 5)){
+      chosen.push(p);
+      usedIds.add(p.element);
+      posCnt[p._pos] = (posCnt[p._pos] || 0) + 1;
+    }
+  }
+  if(chosen.length !== 11) return;
+  const bestCap = chosen.reduce((b,p) => (!b || (p.pts ?? 0) > (b.pts ?? 0) ? p : b), null);
+  wi.starting = chosen.map(p => ({ ...p, isCaptain: p.element === bestCap.element, multiplier: p.element === bestCap.element ? wi.capMult : 1 }));
+  wi.bench = pool.filter(p => !usedIds.has(p.element)).map(p => ({ ...p, isCaptain:false, multiplier:0 }));
+  wi.selectedSlot = null;
+}
+function playerEventChipsHtml(st, pos, isBenchMissed = false, isDiff = false){
+  const chips = [];
+  if(isBenchMissed) chips.push(`<span class="pv-ev-chip miss">MISSED!</span>`);
+  if(st){
+    if(st.goals > 0) chips.push(`<span class="pv-ev-chip g">⚽${st.goals > 1 ? st.goals : ""}</span>`);
+    if(st.assists > 0) chips.push(`<span class="pv-ev-chip a">🎯${st.assists > 1 ? st.assists : ""}</span>`);
+    if(st.bonus > 0) chips.push(`<span class="pv-ev-chip b">⭐${st.bonus}</span>`);
+    if(st.cleanSheet > 0 && (pos === "GKP" || pos === "DEF")) chips.push(`<span class="pv-ev-chip cs">🧱</span>`);
+    if(st.redCards > 0) chips.push(`<span class="pv-ev-chip rc">🟥</span>`);
+    else if(st.yellowCards > 0) chips.push(`<span class="pv-ev-chip yc">🟨</span>`);
+  }
+  if(isDiff && chips.length < 2) chips.push(`<span class="pv-ev-chip diff">🦄</span>`);
+  return chips.length ? `<div class="pv-ev-strip">${chips.slice(0, 3).join("")}</div>` : "";
+}
+function playerFixtureBadgeHtml(teamCode, fixtures){
+  const fxList = (fixtures || []).filter(f => f.home === teamCode || f.away === teamCode);
+  if(!fxList.length) return `<span class="pv-fix-pill u">BLANK</span>`;
+  const f = fxList[0];
+  const isHome = f.home === teamCode;
+  const opp = isHome ? f.away : f.home;
+  const venue = isHome ? "H" : "A";
+  if(f.finished){
+    const myS = isHome ? f.homeScore : f.awayScore;
+    const oppS = isHome ? f.awayScore : f.homeScore;
+    const resCls = myS > oppS ? "w" : myS < oppS ? "l" : "d";
+    return `<span class="pv-fix-pill ${resCls}">${escapeHtml(opp)}(${venue}) ${myS}-${oppS}</span>`;
+  }
+  const timeStr = f.kickoff ? fmtNPT(new Date(f.kickoff), { hour:"numeric", minute:"2-digit" }) : "TBD";
+  return `<span class="pv-fix-pill u">${escapeHtml(opp)}(${venue}) ${escapeHtml(timeStr)}</span>`;
+}
+function renderPvJersey(elementId, pts, isCap, extraTag = "", rawPts = null, isGwComplete = false, opts = {}){
   pvUid++;
   const info = playerInfo(elementId);
   const basePts = rawPts != null ? rawPts : pts;
-  const isHaul = isCap && basePts >= 10;
-  const isBlank = isCap && ((basePts > 0 && basePts <= 2) || (isGwComplete && basePts <= 2));
-  const moodCls = isHaul ? "cap-haul" : isBlank ? "cap-blank" : "";
-  const moodOverlay = isHaul
+  const isHaulCap = isCap && basePts >= 10;
+  const isBlankCap = isCap && ((basePts > 0 && basePts <= 2) || (isGwComplete && basePts <= 2));
+  const isHaul = !isCap && basePts >= 10;
+  const moodCls = [
+    isCap ? "cap-badge" : "",
+    isHaulCap ? "cap-haul" : isBlankCap ? "cap-blank" : "",
+    isHaul ? "is-haul" : "",
+    opts.isMvp ? "is-mvp" : "",
+    opts.isDiff ? "is-diff" : "",
+    opts.isBenchMissed ? "bench-missed" : "",
+    opts.isSelected ? "wi-selected" : "",
+    opts.isSwapTarget ? "wi-swap-target" : "",
+  ].filter(Boolean).join(" ");
+
+  const moodOverlay = isHaulCap
     ? `<svg class="pv-cap-crown" viewBox="0 0 28 20" aria-hidden="true">
         <path d="M3 16 L5 6 L10 11 L14 3 L18 11 L23 6 L25 16 Z" fill="#FFD23F" stroke="#FFF4C2" stroke-width="1.2" stroke-linejoin="round"/>
         <circle cx="14" cy="2.5" r="1.6" fill="#FFFFFF"/>
@@ -3811,7 +4052,7 @@ function renderPvJersey(elementId, pts, isCap, extraTag = "", rawPts = null, isG
         <circle cx="23" cy="5.5" r="1.2" fill="#FFFFFF"/>
       </svg>
       <span class="pv-mote m1"></span><span class="pv-mote m2"></span><span class="pv-mote m3"></span>`
-    : isBlank
+    : isBlankCap
     ? `<svg class="pv-cap-cloud" viewBox="0 0 34 24" aria-hidden="true">
         <path d="M9 14 H25 C28 14 30 12 30 9.5 C30 7.2 28.2 5.4 25.8 5.2 C25 2.6 22.5 1 19.6 1 C16.4 1 13.8 3.2 13.3 6.2 C10.4 6.4 8 8.3 8 10.7 C8 12.6 8.3 14 9 14 Z" fill="#6E618F" stroke="#9C8CC2" stroke-width="1"/>
         <line class="rain-drop" x1="14" y1="15" x2="12.5" y2="19" stroke="#00E5FF" stroke-width="1.6" stroke-linecap="round"/>
@@ -3821,44 +4062,154 @@ function renderPvJersey(elementId, pts, isCap, extraTag = "", rawPts = null, isG
         <ellipse cx="20" cy="6" rx="14" ry="3.5" fill="none" stroke="#00E5FF" stroke-width="1.2" opacity=".7"/>
       </svg>`
     : "";
-  return `<div class="pv-jersey ${isCap ? "cap-badge" : ""} ${moodCls}" data-element="${elementId}">
+
+  const scoreTier = pts >= 10 ? "tier-haul" : pts >= 6 ? "tier-ret" : pts >= 3 ? "tier-mid" : pts < 0 ? "tier-neg" : "tier-blank";
+  const evChips = opts.showEvents ? playerEventChipsHtml(opts.stats, info.pos, opts.isBenchMissed, opts.isLowOwnDiff) : "";
+  const bottomVal = opts.viewMode === "fixtures"
+    ? playerFixtureBadgeHtml(info.team, opts.fixtures)
+    : `<span class="pp ${scoreTier}">${pts}</span>`;
+  const capBtn = opts.whatIfStarter
+    ? `<button type="button" class="pv-wi-capbtn ${isCap ? "is-c" : ""}" data-wi-cap="${elementId}" title="Make Captain">C</button>`
+    : "";
+  const slotAttrs = opts.slotZone != null ? `data-slot-zone="${opts.slotZone}" data-slot-idx="${opts.slotIdx}"` : "";
+
+  return `<div class="pv-jersey ${moodCls}" data-element="${elementId}" ${slotAttrs}>
     ${moodOverlay}
+    ${!isHaulCap && !isBlankCap ? evChips : ""}
+    ${capBtn}
     ${extraTag ? `<span class="pv-sub-tag">${escapeHtml(extraTag)}</span>` : ""}
     ${jerseySvg(info.team, "pv" + pvUid)}
     <div class="pv-label">
-      <span class="pn">${escapeHtml(info.n)}${isCap ? " (C)" : ""}</span>
-      <span class="pp">${pts}</span>
+      <span class="pn">${opts.isMvp ? "★ " : ""}${escapeHtml(info.n)}${isCap ? " (C)" : ""}</span>
+      ${bottomVal}
     </div>
   </div>`;
 }
-function renderStadiumTiers(rows, seatsPerRow){
+function renderStadiumTiers(rows, seatsPerRow, clubCode = null){
+  const t = clubCode ? teamStyle(clubCode) : null;
+  const colors = t ? [t.p, "#2b1a45", t.s, "#3a2359"] : ["#2b1a45","#3a2359","#241536","#402a5e"];
   let html = `<div class="stand-tiers">`;
-  const colors = ["#2b1a45","#3a2359","#241536","#402a5e"];
   for(let r=0;r<rows;r++){
-    html += `<div class="stand-row" style="transform:translateY(${-r*3}px) scale(${1-r*0.08});opacity:${1-r*0.12}">`;
-    for(let s=0;s<seatsPerRow;s++) html += `<div class="pv-seat" style="background:${colors[(r+s)%colors.length]}"></div>`;
+    html += `<div class="stand-row" style="transform:translateY(${-r*3}px) scale(${1-r*0.08});opacity:${1-r*0.1}">`;
+    for(let s=0;s<seatsPerRow;s++){
+      const delay = ((s * 0.11) + (r * 0.22)).toFixed(2);
+      html += `<div class="pv-seat" style="background:${colors[(r+s)%colors.length]};animation-delay:${delay}s"></div>`;
+    }
     html += `</div>`;
   }
   return html + `</div>`;
 }
-async function renderPitchStage(manager, gw, isSplit){
-  const squad = await getManagerSquad(manager.id, gw);
-  if(!squad){
+async function renderPitchStage(manager, gw, isSplit, compareDiffSet = null){
+  const [rawSquad, playerDoc, fixtures, latestRollup] = await Promise.all([
+    getManagerSquad(manager.id, gw),
+    getGwPlayerDoc(gw),
+    getFixturesForGw(gw),
+    gw === GW_COUNT ? getLatestSquadsRollup() : Promise.resolve(null),
+  ]);
+  if(!rawSquad){
     return `<div class="pv-header-info"><div class="av">${escapeHtml(initials(manager.teamName))}</div><div><div class="nm">${escapeHtml(manager.teamName)}</div><div class="sc">${escapeHtml(manager.managerName)}</div></div></div>
       <div class="sub" style="padding:0 14px;">Squad not synced for GW${gw} yet.</div>`;
   }
+  const h = getHist(manager, gw);
+  const useWhatIf = !isSplit && pvViewMode === "whatif";
+  if(useWhatIf && !pvWhatIfSquad) pvWhatIfSquad = cloneSquadForWhatIf(rawSquad, h);
+  const squad = useWhatIf ? pvWhatIfSquad : rawSquad;
+
+  // League ownership map for current GW differential tagging
+  const ownMap = {};
+  if(latestRollup?.entries){
+    Object.values(latestRollup.entries).forEach(e => {
+      [...(e.starting || []), ...(e.bench || [])].forEach(id => { ownMap[id] = (ownMap[id] || 0) + 1; });
+    });
+  }
+
   const posOrder = { GKP:0, DEF:1, MID:2, FWD:3 };
   const lines = [[],[],[],[]];
-  squad.starting.forEach(p => { const pos = playerInfo(p.element).pos; (lines[posOrder[pos] ?? 2]).push(p); });
-  const h = getHist(manager, gw);
+  squad.starting.forEach((p, idx) => {
+    const pos = playerInfo(p.element).pos;
+    (lines[posOrder[pos] ?? 2]).push({ ...p, _slotIdx: idx });
+  });
+  const formationStr = `${lines[1].length}-${lines[2].length}-${lines[3].length}`;
   const zoneClass = ["gk","def","mid","fwd"];
   const gwComplete = gw < GW_COUNT || IS_FINAL || ALL_MATCHES_FINISHED;
-  const pitchHtml = lines.map((line,i) => `<div class="pv-zone ${zoneClass[i]}">${line.map(p => renderPvJersey(p.element, (p.pts ?? 0)*(p.multiplier || 1), p.isCaptain, p.autoSubIn ? "SUB" : p.vcActivated ? "VC" : "", p.pts ?? 0, gwComplete)).join("")}</div>`).join("");
+
+  // Find MVP (highest multiplied scorer in XI) & lowest starter per position (for Bench Pain MISSED! badge)
+  let mvpEl = null, mvpPts = 0;
+  const minStarterByPos = { GKP:Infinity, DEF:Infinity, MID:Infinity, FWD:Infinity };
+  let haulsCnt = 0, blanksCnt = 0;
+  squad.starting.forEach(p => {
+    const mult = useWhatIf ? (p.isCaptain ? squad.capMult : 1) : (p.multiplier || 1);
+    const effPts = (p.pts ?? 0) * mult;
+    if(effPts > mvpPts){ mvpPts = effPts; mvpEl = p.element; }
+    const pos = playerInfo(p.element).pos;
+    if((p.pts ?? 0) < (minStarterByPos[pos] ?? Infinity)) minStarterByPos[pos] = p.pts ?? 0;
+    if((p.pts ?? 0) >= 8) haulsCnt++;
+    if((p.pts ?? 0) <= 2) blanksCnt++;
+  });
+
+  const sel = useWhatIf ? squad.selectedSlot : null;
+  const pitchHtml = lines.map((line, i) => `<div class="pv-zone ${zoneClass[i]}">${line.map(p => {
+    const mult = useWhatIf ? (p.isCaptain ? squad.capMult : 1) : (p.multiplier || 1);
+    const effPts = (p.pts ?? 0) * mult;
+    const isSel = !!(sel && sel.zone === "starting" && sel.idx === p._slotIdx);
+    const isTgt = !!(sel && sel.zone === "bench");
+    return renderPvJersey(
+      p.element, effPts, p.isCaptain,
+      p.autoSubIn ? "SUB" : p.vcActivated ? "VC" : "",
+      p.pts ?? 0, gwComplete,
+      {
+        viewMode: isSplit ? "pitch" : pvViewMode,
+        fixtures,
+        stats: playerDoc.stats?.[p.element] || null,
+        showEvents: !isSplit && pvViewMode === "pitch",
+        isMvp: mvpPts >= 6 && p.element === mvpEl,
+        isDiff: !!(compareDiffSet && compareDiffSet.has(p.element)),
+        isLowOwnDiff: !isSplit && ownMap[p.element] >= 1 && ownMap[p.element] <= 3,
+        whatIfStarter: useWhatIf,
+        isSelected: isSel,
+        isSwapTarget: isTgt,
+        slotZone: useWhatIf ? "starting" : null,
+        slotIdx: p._slotIdx,
+      }
+    );
+  }).join("")}</div>`).join("");
+
+  const benchHtml = squad.bench.map((p, idx) => {
+    const pos = playerInfo(p.element).pos;
+    const bPts = p.pts ?? 0;
+    const missed = !useWhatIf && squad.chip !== "bboost" && bPts >= 5 && bPts > (minStarterByPos[pos] ?? Infinity);
+    const isSel = !!(sel && sel.zone === "bench" && sel.idx === idx);
+    const isTgt = !!(sel && sel.zone === "starting");
+    return `<div class="bench-seat">${renderPvJersey(
+      p.element, bPts, false, p.autoSubOut ? "OUT" : "", bPts, gwComplete,
+      {
+        viewMode: isSplit ? "pitch" : pvViewMode,
+        fixtures,
+        stats: playerDoc.stats?.[p.element] || null,
+        showEvents: !isSplit && pvViewMode === "pitch",
+        isBenchMissed: missed,
+        isSelected: isSel,
+        isSwapTarget: isTgt,
+        slotZone: useWhatIf ? "bench" : null,
+        slotIdx: idx,
+      }
+    )}</div>`;
+  }).join("");
+
   const hitNote = h?.transferCost > 0 ? ` (-${h.transferCost} hit)` : "";
+  const netScore = useWhatIf ? computeWhatIfScore(squad) : (h ? gwNetOf(h) : 0);
+  const avgGw = Math.round(gwAvgPoints(gw));
+  const vsAvg = netScore - avgGw;
+  const benchSum = squad.bench.reduce((s,p) => s + (p.pts ?? 0), 0);
+  const hasBenchPain = squad.chip !== "bboost" && squad.bench.some(p => (p.pts ?? 0) >= 6 && (p.pts ?? 0) > (minStarterByPos[playerInfo(p.element).pos] ?? Infinity));
+  const chipLabels = { wildcard:"🃏 WILDCARD", "3xc":"🎯 TRIPLE CAPTAIN", bboost:"🔋 BENCH BOOST", freehit:"⚡ FREE HIT" };
+  const clubCode = managerClubs[manager.id] || null;
+  const clubT = clubCode ? teamStyle(clubCode) : { p:"#FF2E92", s:"#00E5FF" };
+
   const subIns = squad.starting.filter(p => p.autoSubIn);
   const subOuts = squad.bench.filter(p => p.autoSubOut);
   let subBoardHtml = "";
-  if(subIns.length || subOuts.length){
+  if(!useWhatIf && (subIns.length || subOuts.length)){
     const count = Math.max(subIns.length, subOuts.length);
     const pairs = Array.from({ length: count }, (_, idx) => {
       const pIn = subIns[idx], pOut = subOuts[idx];
@@ -3873,12 +4224,73 @@ async function renderPitchStage(manager, gw, isSplit){
       ${pairs}
     </div>`;
   }
+
+  const headerHtml = isSplit
+    ? `<div class="pv-header-info">
+        <div class="av ${clubCode ? "has-crest" : ""}">${clubCode ? crestSvg(clubCode, "pvav" + manager.id) : escapeHtml(initials(manager.teamName))}</div>
+        <div><div class="nm">${escapeHtml(manager.teamName)}</div><div class="sc">GW${gw}: ${netScore} net${hitNote} · ${formationStr}</div></div>
+      </div>`
+    : `<div class="pv-hud-card holo-card" style="--pv-c1:${clubT.p};--pv-c2:${clubT.s}">
+        <div class="pv-hud-top">
+          <div class="pv-hud-av ${clubCode ? "has-crest" : ""}">${clubCode ? crestSvg(clubCode, "pvav" + manager.id) : escapeHtml(initials(manager.teamName))}</div>
+          <div class="pv-hud-meta">
+            <div class="pv-hud-name">${escapeHtml(manager.teamName)}</div>
+            <div class="pv-hud-sub">
+              <span>${escapeHtml(manager.managerName)}</span>
+              <span class="pv-form-pill">${formationStr}</span>
+              ${squad.chip && chipLabels[squad.chip] ? `<span class="pv-chip-pill">${chipLabels[squad.chip]}</span>` : ""}
+            </div>
+          </div>
+          <div class="pv-hud-scorebox">
+            <div class="pv-hud-pts">${netScore}</div>
+            <div class="pv-hud-pts-lbl">GW${gw} NET${hitNote}</div>
+          </div>
+        </div>
+        <div class="pv-hud-kpis">
+          <div class="pv-kpi ${vsAvg >= 0 ? "pos" : "neg"}"><b>${vsAvg >= 0 ? "+" : ""}${vsAvg}</b><span>vs Avg (${avgGw})</span></div>
+          <div class="pv-kpi ${hasBenchPain ? "warn" : ""}"><b>${benchSum} pts</b><span>${hasBenchPain ? "Bench Pain" : "Bench"}</span></div>
+          <div class="pv-kpi"><b>🔥${haulsCnt} · 🧊${blanksCnt}</b><span>Hauls / Blanks</span></div>
+        </div>
+      </div>
+      <div class="pv-mode-bar" id="pv-mode-bar">
+        <button class="pv-mode-btn ${pvViewMode==="pitch"?"active":""}" data-pvmode="pitch">⚡ Pitch</button>
+        <button class="pv-mode-btn ${pvViewMode==="fixtures"?"active":""}" data-pvmode="fixtures">🏟️ Fixtures</button>
+        <button class="pv-mode-btn ${pvViewMode==="whatif"?"active":""}" data-pvmode="whatif">🧪 What-If Lab</button>
+        <button class="pv-mode-btn ${pvTilt3d?"tilt-on":""}" data-pvaction="tilt3d">📐 3D</button>
+        <button class="pv-mode-btn" data-pvaction="sharexi">📋 Share XI</button>
+      </div>
+      ${useWhatIf ? (() => {
+        const diff = netScore - squad.origNet;
+        const diffColor = diff > 0 ? "var(--green)" : diff < 0 ? "var(--red)" : "var(--muted)";
+        return `<div class="pv-whatif-banner">
+          <div class="pv-wi-info">
+            <b>Real ${squad.origNet} → Sim ${netScore} pts <span style="color:${diffColor}">(${diff >= 0 ? "+" : ""}${diff})</span></b><br/>
+            <span style="color:var(--muted)">${sel ? "Now tap a player to swap with!" : "Tap any starter + bench to swap · Tap C to switch captain"}</span>
+          </div>
+          <div class="pv-wi-actions">
+            <button type="button" class="pv-wi-btn opt" data-wi-act="optimal">✨ Auto-Optimal</button>
+            <button type="button" class="pv-wi-btn" data-wi-act="reset">↺ Reset</button>
+          </div>
+        </div>`;
+      })() : ""}`;
+
+  const hoardingHtml = !isSplit
+    ? `<div class="pv-led-hoarding" aria-hidden="true">
+        <div class="pv-led-track">
+          <span><b>${escapeHtml(LEAGUE_NAME)}</b></span><span>•</span>
+          <span>GW${gw} MATCHDAY STADIUM</span><span>•</span>
+          <span><b>${escapeHtml(manager.teamName)}</b> · ${netScore} NET PTS</span><span>•</span>
+          <span>FORMATION ${formationStr}</span><span>•</span>
+          <span><b>${escapeHtml(LEAGUE_NAME)}</b></span><span>•</span>
+          <span>GW${gw} MATCHDAY STADIUM</span><span>•</span>
+          <span><b>${escapeHtml(manager.teamName)}</b> · ${netScore} NET PTS</span>
+        </div>
+      </div>`
+    : "";
+
   return `
-    <div class="pv-header-info">
-      <div class="av ${managerClubs[manager.id] ? "has-crest" : ""}">${managerClubs[manager.id] ? crestSvg(managerClubs[manager.id], "pvav" + manager.id) : escapeHtml(initials(manager.teamName))}</div>
-      <div><div class="nm">${escapeHtml(manager.teamName)}</div><div class="sc">${escapeHtml(manager.managerName)} · GW${gw}: ${h ? gwNetOf(h) : "—"} net${hitNote}</div></div>
-    </div>
-    <div class="pitch-stage">
+    ${headerHtml}
+    <div class="pitch-stage ${!isSplit && pvTilt3d ? "is-3d" : ""}">
       <div class="pitch-wrap">
         <div class="pv-floodlights" aria-hidden="true"><div class="pv-beam left"></div><div class="pv-beam right"></div></div>
         ${pitchMarkingsSvg()}
@@ -3886,15 +4298,20 @@ async function renderPitchStage(manager, gw, isSplit){
         ${pitchHtml}
       </div>
     </div>
+    ${hoardingHtml}
     ${subBoardHtml}
     <div class="stand-wrap">
-      <div class="stand-title">${squad.chip === "bboost" ? "Bench (Bench Boost Active!)" : "Bench"}</div>
-      ${renderStadiumTiers(2, isSplit ? 9 : 14)}
-      <div class="bench-front-row">${squad.bench.map(p => `<div class="bench-seat">${renderPvJersey(p.element, p.pts ?? 0, false, p.autoSubOut ? "OUT" : "")}</div>`).join("")}</div>
+      <div class="stand-title">${squad.chip === "bboost" ? "🔋 Bench (Bench Boost Active!)" : useWhatIf ? "🧪 Bench — Tap Any Player to Sub On" : "Bench"}</div>
+      ${renderStadiumTiers(2, isSplit ? 9 : 14, clubCode)}
+      <div class="bench-front-row">${benchHtml}</div>
     </div>`;
 }
-async function renderTOTWPitchStage(gw){
-  const snap = await getDoc(doc(db, `dreamTeam/gw${gw}`));
+async function renderTOTWPitchStage(gw, compareDiffSet = null){
+  const [snap, playerDoc, fixtures] = await Promise.all([
+    getDoc(doc(db, `dreamTeam/gw${gw}`)),
+    getGwPlayerDoc(gw),
+    getFixturesForGw(gw),
+  ]);
   if(!snap.exists()) return `<div class="pv-header-info"><div class="nm">FPL Team of the Week</div></div><div class="sub" style="padding:14px;">Not synced yet.</div>`;
   const d = snap.data();
   const POS_ORDER = { 1:0, 2:1, 3:2, 4:3 };
@@ -3905,7 +4322,11 @@ async function renderTOTWPitchStage(gw){
     lines[posIdx].push({ ...p, _pid: pid });
   });
   const zoneClass = ["gk","def","mid","fwd"];
-  const pitchHtml = lines.map((line,i) => `<div class="pv-zone ${zoneClass[i]}">${line.map(p => renderPvJersey(p._pid, p.points ?? p.pts ?? 0, false)).join("")}</div>`).join("");
+  const pitchHtml = lines.map((line,i) => `<div class="pv-zone ${zoneClass[i]}">${line.map(p => renderPvJersey(p._pid, p.points ?? p.pts ?? 0, false, "", p.points ?? p.pts ?? 0, true, {
+    stats: playerDoc.stats?.[p._pid] || null,
+    fixtures,
+    isDiff: !!(compareDiffSet && compareDiffSet.has(p._pid)),
+  })).join("")}</div>`).join("");
   return `
     <div class="pv-header-info">
       <div class="av" style="background:linear-gradient(135deg,#FFD700,#FFA500);color:#000;font-size:16px;">⭐</div>
@@ -3913,6 +4334,7 @@ async function renderTOTWPitchStage(gw){
     </div>
     <div class="pitch-stage">
       <div class="pitch-wrap">
+        <div class="pv-floodlights" aria-hidden="true"><div class="pv-beam left"></div><div class="pv-beam right"></div></div>
         ${pitchMarkingsSvg()}
         <div class="goal-scene"><div class="goal-frame"><div class="goal-crossbar"></div><div class="goal-post left"></div><div class="goal-post right"></div><div class="goal-net"></div></div><div class="goal-shadow"></div></div>
         ${pitchHtml}
@@ -3921,20 +4343,55 @@ async function renderTOTWPitchStage(gw){
 }
 
 let pvCurrentManagerId = null, pvCurrentGw = null, pvCompareManagerId = null, pvCompareMode = false;
+function updatePvGwNavState(){
+  const sel = document.getElementById("pv-gw-select");
+  if(sel) sel.value = String(pvCurrentGw);
+  const prevBtn = document.getElementById("pv-gw-prev");
+  const nextBtn = document.getElementById("pv-gw-next");
+  if(prevBtn) prevBtn.disabled = pvCurrentGw <= 1;
+  if(nextBtn) nextBtn.disabled = pvCurrentGw >= GW_COUNT;
+}
 async function renderPvBody(){
   const body = document.getElementById("pv-body");
   const m1 = managers.find(m => m.id === pvCurrentManagerId);
   if(!m1) return;
-  body.innerHTML = loadingSkeletonHtml(5, "Loading pitch XI…");
+  updatePvGwNavState();
+  body.innerHTML = loadingSkeletonHtml(5, "Loading stadium XI…");
   if(pvCompareMode && pvCompareManagerId !== null){
+    const sq1 = await getManagerSquad(m1.id, pvCurrentGw);
+    const s1Ids = new Set((sq1?.starting || []).map(p => p.element));
+    let s2Ids = new Set(), m2Name = "FPL Team of the Week", m2Pts = "";
+    if(pvCompareManagerId === "totw"){
+      const tSnap = await getDoc(doc(db, `dreamTeam/gw${pvCurrentGw}`));
+      const tPlayers = tSnap.exists() ? (tSnap.data().players || []) : [];
+      s2Ids = new Set(tPlayers.map(p => p.id ?? p.element ?? p.elementId));
+      m2Pts = `${tPlayers.reduce((s,p) => s + (p.points ?? p.pts ?? 0), 0)} pts`;
+    } else {
+      const m2 = managers.find(m => m.id === pvCompareManagerId);
+      const sq2 = m2 ? await getManagerSquad(m2.id, pvCurrentGw) : null;
+      s2Ids = new Set((sq2?.starting || []).map(p => p.element));
+      m2Name = m2?.teamName || "";
+      const h2 = m2 ? getHist(m2, pvCurrentGw) : null;
+      m2Pts = `${h2 ? gwNetOf(h2) : 0} net`;
+    }
+    const diff1 = new Set([...s1Ids].filter(id => !s2Ids.has(id)));
+    const diff2 = new Set([...s2Ids].filter(id => !s1Ids.has(id)));
+    const sharedCnt = [...s1Ids].filter(id => s2Ids.has(id)).length;
+    const h1Hist = getHist(m1, pvCurrentGw);
+    const compareStrip = `<div class="pv-compare-hud">
+      <span><b>${escapeHtml(m1.teamName)}</b> (${h1Hist ? gwNetOf(h1Hist) : 0}) vs <b>${escapeHtml(m2Name)}</b> (${m2Pts})</span>
+      <span>🤝 ${sharedCnt}/11 shared · 🦄 <b>${diff1.size} diffs glowing</b></span>
+    </div>`;
+
     const rightPromise = pvCompareManagerId === "totw"
-      ? renderTOTWPitchStage(pvCurrentGw)
-      : renderPitchStage(managers.find(m => m.id === pvCompareManagerId), pvCurrentGw, true);
-    const [h1, h2] = await Promise.all([renderPitchStage(m1, pvCurrentGw, true), rightPromise]);
-    body.innerHTML = `<div class="pv-body-inner" style="max-width:900px;"><div class="pv-split"><div class="pv-team-col">${h1}</div><div class="pv-team-col">${h2}</div></div></div>`;
+      ? renderTOTWPitchStage(pvCurrentGw, diff2)
+      : renderPitchStage(managers.find(m => m.id === pvCompareManagerId), pvCurrentGw, true, diff2);
+    const [h1, h2] = await Promise.all([renderPitchStage(m1, pvCurrentGw, true, diff1), rightPromise]);
+    body.innerHTML = `<div class="pv-body-inner" style="max-width:920px;">${compareStrip}<div class="pv-split"><div class="pv-team-col">${h1}</div><div class="pv-team-col">${h2}</div></div></div>`;
   } else {
     const html = await renderPitchStage(m1, pvCurrentGw, false);
     body.innerHTML = `<div class="pv-body-inner">${html}</div>`;
+    initHoloCards(body);
   }
 }
 async function openPitchView(managerId){
@@ -3943,6 +4400,8 @@ async function openPitchView(managerId){
   pvCurrentGw = mode === "overall" ? GW_COUNT : mode;
   pvCompareMode = false;
   pvCompareManagerId = null;
+  pvViewMode = "pitch";
+  pvWhatIfSquad = null;
   document.getElementById("pv-compare-btn").classList.remove("active");
   document.getElementById("pv-gw-select").innerHTML = Array.from({length:GW_COUNT},(_,i)=>i+1)
     .map(gw => `<option value="${gw}" ${gw===pvCurrentGw?"selected":""}>GW${gw}</option>`).join("");
@@ -3951,10 +4410,24 @@ async function openPitchView(managerId){
 }
 document.getElementById("pv-close").addEventListener("click", () => {
   closePlayerPopup();
+  pvWhatIfSquad = null;
   document.getElementById("pitch-overlay").classList.add("hidden");
 });
 document.getElementById("pv-gw-select").addEventListener("change", async (e) => {
   pvCurrentGw = parseInt(e.target.value, 10);
+  pvWhatIfSquad = null;
+  await renderPvBody();
+});
+document.getElementById("pv-gw-prev").addEventListener("click", async () => {
+  if(pvCurrentGw <= 1) return;
+  pvCurrentGw--;
+  pvWhatIfSquad = null;
+  await renderPvBody();
+});
+document.getElementById("pv-gw-next").addEventListener("click", async () => {
+  if(pvCurrentGw >= GW_COUNT) return;
+  pvCurrentGw++;
+  pvWhatIfSquad = null;
   await renderPvBody();
 });
 document.getElementById("pv-compare-btn").addEventListener("click", () => {
@@ -4082,11 +4555,23 @@ async function openPlayerPopup(jerseyEl, elementId, gw){
         <div class="fx-badge">${crestSvg(fixture.away, "ppfa" + i)}</div>
       </div>`).join("");
   }
+  let ownFootHtml = "";
+  const rollup = gw === GW_COUNT ? await getLatestSquadsRollup() : null;
+  if(rollup?.entries){
+    const allEntries = Object.values(rollup.entries);
+    const elNum = parseInt(elementId, 10);
+    const owners = allEntries.filter(e => [...(e.starting||[]), ...(e.bench||[])].includes(elNum)).length;
+    const isDiff = owners >= 1 && owners <= 3;
+    ownFootHtml = `<div class="pp-meta-foot">
+      <span>League ownership</span>
+      <span class="pp-own-tag ${isDiff ? "diff" : ""}">${owners}/${allEntries.length} ${isDiff ? "· 🦄 Diff" : owners >= allEntries.length * 0.6 ? "· 🐑 Template" : ""}</span>
+    </div>`;
+  }
   document.getElementById("pp-stats").innerHTML = renderExplainBreakdown(
     playerDoc.explain?.[elementId],
     playerDoc.stats?.[elementId],
     info.pos
-  );
+  ) + ownFootHtml;
 }
 function closePlayerPopup(){
   document.getElementById("player-popup").classList.remove("show");
@@ -4096,7 +4581,119 @@ document.getElementById("pp-close").addEventListener("click", closePlayerPopup);
 document.getElementById("player-popup-backdrop").addEventListener("click", closePlayerPopup);
 document.getElementById("pv-body").addEventListener("scroll", closePlayerPopup);
 document.getElementById("pv-body").addEventListener("click", async (e) => {
-  const jersey = e.target.closest(".pv-jersey"); if(!jersey) return;
+  // 1. Mode switch pills (Pitch / Fixtures / What-If Lab)
+  const modeBtn = e.target.closest("[data-pvmode]");
+  if(modeBtn){
+    closePlayerPopup();
+    pvViewMode = modeBtn.dataset.pvmode;
+    if(pvViewMode !== "whatif") pvWhatIfSquad = null;
+    await renderPvBody();
+    return;
+  }
+  // 2. 3D Tilt & Share XI buttons
+  const actBtn = e.target.closest("[data-pvaction]");
+  if(actBtn){
+    const act = actBtn.dataset.pvaction;
+    if(act === "tilt3d"){
+      pvTilt3d = !pvTilt3d;
+      actBtn.classList.toggle("tilt-on", pvTilt3d);
+      document.querySelector("#pv-body .pitch-stage")?.classList.toggle("is-3d", pvTilt3d);
+      return;
+    }
+    if(act === "sharexi"){
+      const m = managers.find(x => x.id === pvCurrentManagerId);
+      const sq = await getManagerSquad(pvCurrentManagerId, pvCurrentGw);
+      if(!m || !sq) return;
+      const hh = getHist(m, pvCurrentGw);
+      const posOrd = { GKP:0, DEF:1, MID:2, FWD:3 };
+      const byL = [[],[],[],[]];
+      sq.starting.forEach(p => { byL[posOrd[playerInfo(p.element).pos] ?? 2].push(p); });
+      const fmtLine = (arr) => arr.map(p => `${playerInfo(p.element).n}${p.isCaptain ? "(C)" : ""} ${(p.pts ?? 0) * (p.multiplier || 1)}`).join(" · ");
+      const txt = [
+        `🏟️ ${m.teamName} — GW${pvCurrentGw}: ${hh ? gwNetOf(hh) : "—"} net pts (${byL[1].length}-${byL[2].length}-${byL[3].length})`,
+        `GK: ${fmtLine(byL[0])}`,
+        `DEF: ${fmtLine(byL[1])}`,
+        `MID: ${fmtLine(byL[2])}`,
+        `FWD: ${fmtLine(byL[3])}`,
+        `Bench: ${sq.bench.map(p => `${playerInfo(p.element).n} ${p.pts ?? 0}`).join(" · ")}`,
+        `office-fpl-league.web.app`,
+      ].join("\n");
+      try{ await navigator.clipboard.writeText(txt); pop(); showToast("🏟️ Squad XI copied for group chat!"); }
+      catch{ showToast("Clipboard blocked — copy manually"); }
+      return;
+    }
+  }
+  // 3. What-If Lab actions (Auto-Optimal / Reset / Move Captain)
+  const wiActBtn = e.target.closest("[data-wi-act]");
+  if(wiActBtn && pvWhatIfSquad){
+    if(wiActBtn.dataset.wiAct === "optimal"){
+      computeOptimalSquadForWhatIf(pvWhatIfSquad);
+      pop();
+      showToast("✨ Auto-Optimal XI applied!");
+      await renderPvBody();
+    } else if(wiActBtn.dataset.wiAct === "reset"){
+      pvWhatIfSquad = null;
+      await renderPvBody();
+    }
+    return;
+  }
+  const wiCapBtn = e.target.closest("[data-wi-cap]");
+  if(wiCapBtn && pvWhatIfSquad){
+    e.stopPropagation();
+    const elId = parseInt(wiCapBtn.dataset.wiCap, 10);
+    pvWhatIfSquad.starting.forEach(p => {
+      p.isCaptain = (p.element === elId);
+      p.multiplier = p.isCaptain ? pvWhatIfSquad.capMult : 1;
+    });
+    pvWhatIfSquad.selectedSlot = null;
+    pop();
+    await renderPvBody();
+    return;
+  }
+  // 4. Jersey tap: What-If Swap OR Player Stat Popup
+  const jersey = e.target.closest(".pv-jersey");
+  if(!jersey) return;
+  if(!pvCompareMode && pvViewMode === "whatif" && pvWhatIfSquad && jersey.dataset.slotZone){
+    const zone = jersey.dataset.slotZone;
+    const idx = parseInt(jersey.dataset.slotIdx, 10);
+    const sel = pvWhatIfSquad.selectedSlot;
+    if(!sel){
+      pvWhatIfSquad.selectedSlot = { zone, idx };
+      await renderPvBody();
+      return;
+    }
+    if(sel.zone === zone && sel.idx === idx){
+      pvWhatIfSquad.selectedSlot = null;
+      await renderPvBody();
+      return;
+    }
+    if(sel.zone === zone){
+      pvWhatIfSquad.selectedSlot = { zone, idx };
+      await renderPvBody();
+      return;
+    }
+    // Swap one starter and one bench player (validate legal FPL formation!)
+    const sIdx = sel.zone === "starting" ? sel.idx : idx;
+    const bIdx = sel.zone === "bench" ? sel.idx : idx;
+    const nextStart = pvWhatIfSquad.starting.map(p => ({ ...p }));
+    const nextBench = pvWhatIfSquad.bench.map(p => ({ ...p }));
+    const outP = nextStart[sIdx], inP = nextBench[bIdx];
+    const wasCap = outP.isCaptain;
+    nextStart[sIdx] = { ...inP, isCaptain: wasCap, multiplier: wasCap ? pvWhatIfSquad.capMult : 1 };
+    nextBench[bIdx] = { ...outP, isCaptain: false, multiplier: 0 };
+    if(!isValidFplFormation(nextStart)){
+      showToast("⚠️ Illegal FPL formation (need 1 GK, 3–5 DEF, 2–5 MID, 1–3 FWD)");
+      pvWhatIfSquad.selectedSlot = null;
+      await renderPvBody();
+      return;
+    }
+    pvWhatIfSquad.starting = nextStart;
+    pvWhatIfSquad.bench = nextBench;
+    pvWhatIfSquad.selectedSlot = null;
+    pop();
+    await renderPvBody();
+    return;
+  }
   await openPlayerPopup(jersey, jersey.dataset.element, pvCurrentGw);
 });
 document.getElementById("standings").addEventListener("click", async (e) => {
