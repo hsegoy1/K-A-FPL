@@ -1644,6 +1644,7 @@ async function main() {
     allMatchesFinished,
     partialSync,
     nextDeadline,
+    prevDeadline,
     nextGw: nextEvent ? nextEvent.id : null,
     managerCount: managers.length,
   });
@@ -1755,7 +1756,7 @@ function buildClubContext(allFixtures, bootstrap, teamsById) {
   return ctx;
 }
 
-// Calibrated relative-percentile stats fallback (never tags every match cold!)
+// Full-coverage 5-tier Fixture Weather model (100% of fixtures classified into hot|upset|cold|storm|mild)
 function fallbackFixtureWeather(fixtures, clubContext, teamStrength) {
   const upcoming = fixtures.filter((f) => !f.finished && f.kickoff !== null);
   if (upcoming.length === 0) return {};
@@ -1773,37 +1774,35 @@ function fallbackFixtureWeather(fixtures, clubContext, teamStrength) {
     const hGapg = hCtx?.homeP >= 2 ? hCtx.homeGa / hCtx.homeP : (hCtx ? (hCtx.homeGa + hCtx.awayGa) / hGames : 1.3);
     const aGapg = aCtx?.awayP >= 2 ? aCtx.awayGa / aCtx.awayP : (aCtx ? (aCtx.homeGa + aCtx.awayGa) / aGames : 1.4);
 
-    // Combine real season goals with FPL attack-vs-defence strength ratio
     const strRatio = (hStr.attackHome / Math.max(aStr.defenceAway, 800)) + (aStr.attackAway / Math.max(hStr.defenceHome, 800));
     const expGoals = ((hGpg + aGapg) / 2 + (aGpg + hGapg) / 2) * 0.65 + (strRatio * 1.35) * 0.35;
     const mismatch = hStr.overallHome - aStr.overallAway;
-    return { f, expGoals, mismatch };
+    const absCount = (hCtx?.absentees?.length || 0) + (aCtx?.absentees?.length || 0);
+    return { f, expGoals, mismatch, absCount };
   });
 
   const sortedByGoals = [...scored].sort((a, b) => b.expGoals - a.expGoals);
-  const topHotIds = new Set(sortedByGoals.slice(0, Math.min(2, scored.length)).map((x) => x.f.id));
-  const topColdIds = new Set(
-    sortedByGoals
-      .slice(-Math.min(2, scored.length))
-      .filter((x) => x.expGoals < 2.55)
-      .map((x) => x.f.id)
-  );
+  const topHotIds = new Set(sortedByGoals.slice(0, Math.min(3, scored.length)).map((x) => x.f.id));
+  const topColdIds = new Set(sortedByGoals.slice(-Math.min(2, scored.length)).map((x) => x.f.id));
 
   const out = {};
   for (const x of scored) {
     const hForm = (clubContext[x.f.home]?.matches || []).slice(-5).map((m) => m.res).join("") || "—";
     const aForm = (clubContext[x.f.away]?.matches || []).slice(-5).map((m) => m.res).join("") || "—";
-    let tag = "none";
-    let label = "";
-    if (x.mismatch < -70) {
+    let tag = "mild";
+    let label = "Tactical clash";
+    if (x.mismatch < -55) {
       tag = "upset";
       label = "Upset alert";
-    } else if (topHotIds.has(x.f.id) || Math.abs(x.mismatch) > 220) {
+    } else if (topHotIds.has(x.f.id) || Math.abs(x.mismatch) > 160) {
       tag = "hot";
-      label = Math.abs(x.mismatch) > 220 ? "Mismatch / goals" : "Goal fest";
+      label = Math.abs(x.mismatch) > 160 ? "Mismatch / goals" : "Goal fest";
     } else if (topColdIds.has(x.f.id)) {
       tag = "cold";
       label = "Cagey / CS watch";
+    } else if (x.absCount >= 3) {
+      tag = "storm";
+      label = "Injury / chaos watch";
     }
     const hAbs = (clubContext[x.f.home]?.absentees || []).map((a) => `${a.name} (${a.status})`);
     const aAbs = (clubContext[x.f.away]?.absentees || []).map((a) => `${a.name} (${a.status})`);
@@ -1828,7 +1827,7 @@ async function generateFixtureInsightsIfNeeded(targetGw, fixtures, clubContext, 
   const ref = db.doc(`fixtureInsights/gw${targetGw}`);
   const today = todayNPTServer();
   const existing = await ref.get();
-  if (!forceRegen && existing.exists && existing.data()?.generatedDate === today && existing.data()?.source === "ai") {
+  if (!forceRegen && existing.exists && existing.data()?.generatedDate === today && existing.data()?.source === "ai" && existing.data()?.v2AllTagged) {
     return false;
   }
 
@@ -1849,13 +1848,14 @@ async function generateFixtureInsightsIfNeeded(targetGw, fixtures, clubContext, 
   });
 
   const prompt = `You are a sharp Premier League & Fantasy Premier League analyst previewing Gameweek ${targetGw}.
-For each fixture below, classify its FPL weather tag and write a crisp 1-2 sentence FPL preview referencing real momentum, injuries, or attacking/defensive trends from the data given.
+For EVERY single fixture below, classify its FPL weather tag and write a crisp 1-2 sentence FPL preview referencing real momentum, injuries, or attacking/defensive trends from the data given.
 
-Rules for "tag":
+Rules for "tag" (classify EVERY fixture into one of these 5 — aim for a realistic mix across the slate):
 - "hot": high-scoring goal fest or heavy attacking mismatch
 - "upset": away side or underdog has clear momentum/injury edge over home side
-- "cold": genuinely tight, low-scoring clean-sheet battle
-- "none": normal/balanced fixture (AT LEAST 35% of fixtures MUST be "none" — only tag true standouts!)
+- "cold": tight, low-scoring clean-sheet battle
+- "storm": injury-hit or volatile/unpredictable swing match
+- "mild": evenly matched tactical battle
 
 Fixtures:
 ${matchSummaries.join("\n\n")}
@@ -1863,30 +1863,31 @@ ${matchSummaries.join("\n\n")}
 Return ONLY valid JSON:
 {
   "fixtures": {
-    "<fixtureId>": { "tag": "hot|upset|cold|none", "label": "2-4 word tag label or empty string", "blurb": "1-2 punchy sentences for FPL managers" }
+    "<fixtureId>": { "tag": "hot|upset|cold|storm|mild", "label": "2-4 word tag label", "blurb": "1-2 punchy sentences for FPL managers" }
   }
 }`;
 
-  const text = await callOpenRouter(prompt, 1100, "fixtureWeather", forceRegen);
+  const text = await callOpenRouter(prompt, 1250, "fixtureWeather", forceRegen);
   const parsed = parseJsonFromAi(text);
 
   if (parsed?.fixtures && typeof parsed.fixtures === "object") {
     const merged = {};
-    let taggedCount = 0;
-    const maxTagged = Math.max(1, Math.floor(upcoming.length * 0.6)); // max 6 of 10 tagged
+    const validTags = ["hot", "upset", "cold", "storm", "mild"];
+    const defaultLabels = {
+      hot: "Goal fest",
+      upset: "Upset alert",
+      cold: "Cagey / CS watch",
+      storm: "Injury / chaos watch",
+      mild: "Tactical clash",
+    };
 
     for (const f of upcoming) {
       const fb = fallback[f.id] || {};
       const aiItem = parsed.fixtures[String(f.id)] || parsed.fixtures[f.id];
-      let tag = ["hot", "upset", "cold", "none"].includes(aiItem?.tag) ? aiItem.tag : fb.tag || "none";
-      if (tag !== "none") {
-        taggedCount++;
-        if (taggedCount > maxTagged) tag = "none";
-      }
-      const defaultLabels = { hot: "Goal fest", upset: "Upset alert", cold: "Cagey / CS watch", none: "" };
+      const tag = validTags.includes(aiItem?.tag) ? aiItem.tag : (fb.tag || "mild");
       merged[f.id] = {
         tag,
-        label: tag === "none" ? "" : (aiItem?.label || defaultLabels[tag]),
+        label: (aiItem?.label && String(aiItem.label).trim()) || defaultLabels[tag],
         blurb: (aiItem?.blurb && String(aiItem.blurb).trim()) || fb.blurb || "",
         homeAbsentees: fb.homeAbsentees || [],
         awayAbsentees: fb.awayAbsentees || [],
@@ -1900,23 +1901,25 @@ Return ONLY valid JSON:
       gw: targetGw,
       generatedDate: today,
       source: "ai",
+      v2AllTagged: true,
       fixtures: merged,
       generatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
-    console.log(`Fixture Insights GW${targetGw} generated via AI (${taggedCount}/${upcoming.length} tagged)`);
+    console.log(`Fixture Insights GW${targetGw} generated via AI (${upcoming.length}/${upcoming.length} classified)`);
     return true;
   }
 
-  // Write/refresh stats fallback if nothing exists yet
-  if (!existing.exists) {
+  // Write/refresh stats fallback if nothing exists yet or if old v1 stats doc needs full 5-tier upgrade
+  if (!existing.exists || (existing.data()?.source !== "ai" && !existing.data()?.v2StatsTagged)) {
     await ref.set({
       gw: targetGw,
       generatedDate: today,
       source: "stats",
+      v2StatsTagged: true,
       fixtures: fallback,
       generatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
-    console.log(`Fixture Insights GW${targetGw} saved using calibrated stats fallback`);
+    console.log(`Fixture Insights GW${targetGw} saved using calibrated 5-tier stats fallback`);
   }
   return false;
 }
